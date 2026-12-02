@@ -17,21 +17,46 @@ namespace WinPulseDesktop
 {
     sealed partial class Shell
     {
-        void AnimateMesh()
+        readonly RotateTransform markTurn=new RotateTransform();
+        readonly TranslateTransform markShift=new TranslateTransform();
+        readonly TransformGroup markPose=new TransformGroup();
+
+        void WireScrollMark()
         {
-            var transform=(TranslateTransform)Find<FrameworkElement>("Mesh").RenderTransform;
-            EventHandler update=delegate {
-                transform.BeginAnimation(TranslateTransform.XProperty,null);
-                if(!window.IsActive || !Motion || snapshot)return;
-                var drift=new DoubleAnimation(0,32,TimeSpan.FromSeconds(18)){
-                    RepeatBehavior=RepeatBehavior.Forever,
-                    EasingFunction=new SineEase{EasingMode=EasingMode.EaseInOut}
-                };
-                Timeline.SetDesiredFrameRate(drift,15);
-                transform.BeginAnimation(TranslateTransform.XProperty,drift);
-            };
-            window.Activated+=update;
-            window.Deactivated+=update;
+            markPose.Children.Add(markTurn);
+            markPose.Children.Add(markShift);
+            ApplyMarkPose(Find<Image>("PageMark"));
+
+            // Wheel also moves the mark on short pages that have no scroll range.
+            body.AddHandler(UIElement.PreviewMouseWheelEvent,
+                new MouseWheelEventHandler((sender,e)=>NudgeMark(-e.Delta)),true);
+            body.AddHandler(ScrollViewer.ScrollChangedEvent,
+                new ScrollChangedEventHandler((sender,e)=>NudgeMark(e.VerticalChange)));
+        }
+
+        void ApplyMarkPose(Image mark)
+        {
+            mark.RenderTransformOrigin=new Point(.5,.5);
+            mark.RenderTransform=markPose;
+        }
+
+        void NudgeMark(double delta)
+        {
+            if(delta==0 || snapshot || !Motion)return;
+            double direction=Math.Sign(delta);
+            AnimateMarkAxis(markTurn,RotateTransform.AngleProperty,direction*11);
+            AnimateMarkAxis(markShift,TranslateTransform.YProperty,-direction*17);
+        }
+
+        static void AnimateMarkAxis(Animatable transform,DependencyProperty property,double peak)
+        {
+            var motion=new DoubleAnimationUsingKeyFrames{FillBehavior=FillBehavior.Stop};
+            motion.KeyFrames.Add(new LinearDoubleKeyFrame((double)transform.GetValue(property),KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            motion.KeyFrames.Add(new EasingDoubleKeyFrame(peak,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(185)),
+                new CubicEase{EasingMode=EasingMode.EaseOut}));
+            motion.KeyFrames.Add(new EasingDoubleKeyFrame(0,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(730)),
+                new SineEase{EasingMode=EasingMode.EaseInOut}));
+            transform.BeginAnimation(property,motion);
         }
 
         static DoubleAnimation Tween(double from,double to,int ms,int delay=0)
@@ -43,7 +68,7 @@ namespace WinPulseDesktop
         static UIElement Glyph(string data,int size)
         {
             return new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Width=size,Height=size,Stretch=Stretch.Uniform,
-                Stroke=Color("#D8B6FA"),StrokeThickness=1.7,StrokeLineJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center,
+                Stroke=Color("#A186ED"),StrokeThickness=1.7,StrokeLineJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center,
                 Margin=new Thickness(0,0,11,0),IsHitTestVisible=false};
         }
         static Grid OutlinedTitle(TextBlock title)
@@ -52,7 +77,7 @@ namespace WinPulseDesktop
             title.Margin=new Thickness(0);
             frame.Children.Add(title);
             var overlay=new Canvas{IsHitTestVisible=false,ClipToBounds=true};
-            var outline=new System.Windows.Shapes.Path{Stroke=Color("#BECA9AF4"),StrokeThickness=.85,
+            var outline=new System.Windows.Shapes.Path{Stroke=Color("#C69974EB"),StrokeThickness=.85,
                 StrokeLineJoin=PenLineJoin.Round,StrokeDashCap=PenLineCap.Round,StrokeDashArray=new DoubleCollection{12,42}};
             overlay.Children.Add(outline);frame.Children.Add(overlay);
             Action shape=()=>{
@@ -107,14 +132,15 @@ namespace WinPulseDesktop
                 if(exp!=null && exp.Header is TextBlock){var header=(TextBlock)exp.Header;exp.Header=null;exp.Header=HeadingIcon(header);}
                 panel.Children.Add(child==children[0] && text!=null && text.FontWeight==FontWeights.SemiBold?HeadingIcon(text):child);
             }
-            var top=new GradientStop(Tint("#987C768F"),0);
-            var edge=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(.12,1)};
-            edge.GradientStops.Add(top);edge.GradientStops.Add(new GradientStop(Tint("#574E495F"),1));
-            var card=new Border{Tag="WinPulseCard",BorderBrush=edge,BorderThickness=new Thickness(1),Background=Color("#AA292538"),
+            var top=new GradientStop(Tint("#B48879A3"),0);
+            var edge=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(.82,1)};
+            edge.GradientStops.Add(top);edge.GradientStops.Add(new GradientStop(Tint("#4049435B"),1));
+            var card=new Border{Tag="WinPulseCard",BorderBrush=edge,BorderThickness=new Thickness(1),
                 Padding=new Thickness(18,12,18,12),CornerRadius=new CornerRadius(12),Margin=new Thickness(1,1,6,12),Child=panel,
                 Effect=new DropShadowEffect{BlurRadius=9,ShadowDepth=2,Direction=270,Opacity=.23}};
+            card.SetResourceReference(Border.BackgroundProperty,"PanelSurface");
             Action<bool> glow=over=>{
-                var dest=Tint(over?"#FFD4C8EB":"#987C768F");var current=top.Color;
+                var dest=Tint(over?"#FFAF8FF5":"#B48879A3");var current=top.Color;
                 top.Color=dest;
                 if(Motion)top.BeginAnimation(GradientStop.ColorProperty,new ColorAnimation(current,dest,TimeSpan.FromMilliseconds(180)){
                     EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
@@ -203,7 +229,7 @@ namespace WinPulseDesktop
             foreach(string name in new[]{"Min","Max","CloseButton"}){
                 var button=(Button)owner.FindName(name);var brush=new SolidColorBrush(Colors.Transparent);button.Background=brush;
                 Action<bool> hover=over=>{
-                    var dest=over?Tint(name=="CloseButton"?"#BE984665":"#A57B569A"):Colors.Transparent;
+                    var dest=over?Tint(name=="CloseButton"?"#BE984665":"#B36E49AD"):Colors.Transparent;
                     var current=brush.Color;brush.Color=dest;
                     if(Motion)brush.BeginAnimation(SolidColorBrush.ColorProperty,new ColorAnimation(current,dest,TimeSpan.FromMilliseconds(180)){
                         EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
@@ -286,7 +312,7 @@ namespace WinPulseDesktop
             var caption=Text(value,15);caption.Margin=new Thickness(0);info.Children.Add(caption);
             if(used.HasValue){
                 var bar=new ProgressBar{Minimum=0,Maximum=100,Value=used.Value,Height=5,Width=178,HorizontalAlignment=HorizontalAlignment.Left,
-                    Margin=new Thickness(0,4,0,2),BorderThickness=new Thickness(0),Background=Color("#603F344D"),Foreground=Color("#C099E9")};
+                    Margin=new Thickness(0,4,0,2),BorderThickness=new Thickness(0),Background=Color("#603F344D"),Foreground=Color("#9866EF")};
                 info.Children.Add(bar);
                 if(Motion && !snapshot)bar.Loaded+=delegate{bar.BeginAnimation(ProgressBar.ValueProperty,Tween(0,used.Value,450));};
             }

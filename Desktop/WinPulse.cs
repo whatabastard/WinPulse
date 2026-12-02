@@ -21,8 +21,8 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("WinPulse")]
 [assembly: AssemblyProduct("WinPulse")]
-[assembly: AssemblyVersion("7.1.1.0")]
-[assembly: AssemblyFileVersion("7.1.1.0")]
+[assembly: AssemblyVersion("7.12.0.0")]
+[assembly: AssemblyFileVersion("7.12.0.0")]
 
 namespace WinPulseDesktop
 {
@@ -111,7 +111,6 @@ namespace WinPulseDesktop
             }
             using (Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Shell.xaml"))
                 window=(Window)XamlReader.Load(stream);
-            AnimateMesh();
             WireButtons(window);
             catalog=json.Deserialize<Catalog>(File.ReadAllText(Path.Combine(Root,@"Main\Help\catalog.json"),Encoding.UTF8));
             if(catalog.schemaVersion!=1 || catalog.blocks==null || catalog.blocks.Length==0) throw new InvalidDataException("Проверь файл Main\\Help\\catalog.json.");
@@ -119,12 +118,13 @@ namespace WinPulseDesktop
             window.MinWidth=Math.Min(window.MinWidth,work.Width);window.MinHeight=Math.Min(window.MinHeight,work.Height);
             window.Width=Math.Min(window.Width,work.Width);window.Height=Math.Min(window.Height,work.Height);
             body=Find<ContentControl>("Body");
+            WireScrollMark();
             foreach(string page in new[]{Pages[0],Pages[1],Pages[2],Pages[10],Pages[7],Pages[8],Pages[9],Pages[3],Pages[4],Pages[5],Pages[11],Pages[6]})
             {
                 string target=page;
                 Button b=Button(page,delegate { Navigate(target); });
                 var icon=new System.Windows.Shapes.Path {Data=Geometry.Parse(NavMarks[Array.IndexOf(Pages,page)]),
-                    Width=21,Height=21,Stretch=Stretch.Uniform,Stroke=Color("#D8BBED"),StrokeThickness=1.4,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)};
+                    Width=21,Height=21,Stretch=Stretch.Uniform,Stroke=Color("#9D83EA"),StrokeThickness=1.4,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)};
                 b.FontSize=16;b.Padding=new Thickness(14,9,8,9);
                 b.Content=Row(icon,new TextBlock{Text=page,VerticalAlignment=VerticalAlignment.Center});
                 AutomationProperties.SetName(b,page);
@@ -151,7 +151,7 @@ namespace WinPulseDesktop
         static Button Button(string title,Action click,bool primary=false)
         {
             var b=new Button {Content=title,Margin=new Thickness(0,4,8,4)};
-            if(primary){b.Background=Color("#CF51495F");b.Foreground=Color("#FBF4FF");b.FontWeight=FontWeights.SemiBold;}
+            if(primary){b.Background=Color("#E5513878");b.Foreground=Color("#FBF4FF");b.FontWeight=FontWeights.SemiBold;}
             b.Click+=delegate { try{click();}catch(Exception ex){MessageBox.Show(ex.Message,"WinPulse",MessageBoxButton.OK,MessageBoxImage.Warning);} };
             return b;
         }
@@ -221,9 +221,10 @@ namespace WinPulseDesktop
         void Navigate(string page)
         {
             generation++;StopReader();hardwareRows=null;
+            Find<Image>("PageMark").Visibility=page==Pages[0]?Visibility.Collapsed:Visibility.Visible;
             SelectPill(links[page]);
             if(!snapshot)QueueReveal();
-            foreach(var pair in links)pair.Value.Background=Color(pair.Key==page?"#BA494258":"#001C1824");
+            foreach(var pair in links)pair.Value.Background=Color(pair.Key==page?"#C3402F5C":"#001C1824");
             Find<TextBlock>("Heading").Text=page;
             string[] intros={"Состояние рабочего места и быстрый доступ к настройкам.",
                 "Посмотри состав режима перед запуском. Применимость проверит движок на этом ПК.",
@@ -234,20 +235,21 @@ namespace WinPulseDesktop
                 "Руководства по режимам, ручным настройкам и совместимости. Поиск работает без интернета.","Состояние системы, накопители и проверки применимости.","Производительность, загрузка Windows и плавность кадров.","Обслуживание Windows и системные панели.","Составь собственный набор из каталога блоков.","Параметры движка и условия использования."};
             Find<TextBlock>("Intro").Text=intros[Array.IndexOf(Pages,page)];
             if(page==Pages[3] || page==Pages[4]){ShowInventory(page==Pages[4]);return;}
-            var panel=new StackPanel();body.Content=new ScrollViewer {Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+            var panel=new StackPanel();body.Content=new ScrollViewer {Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=Brushes.Transparent};
             if(page==Pages[0])
             {
                 var hero=Card(Text("Настройка Windows",29,true),Row(Badge(File.Exists(Path.Combine(Root,"winpulse.bat"))?"Движок найден":"Движок отсутствует"),Badge("Каталог загружен")),Text("Выбери профиль, изучи изменения и начни с предпросмотра."),
                     Row(Button("Выбрать профиль",()=>Navigate(Pages[1]),true),Button("Изучить каталог",()=>Navigate(Pages[2]))));
-                var grad=new LinearGradientBrush();grad.StartPoint=new Point(0,1);grad.EndPoint=new Point(1,0);
-                grad.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb(160,48,35,64),0));
-                grad.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb(145,62,45,78),1));hero.Background=grad;hero.Padding=new Thickness(26);
-                var copy=hero.Child;hero.Child=null;
-                var heroLayout=new DockPanel();
-                var mark=new System.Windows.Shapes.Path {Data=Geometry.Parse("M 0,35 L 18,35 27,24 37,53 47,4 60,68 69,29 77,35 97,35"),
-                    Stroke=Color("#75DBB7FF"),StrokeThickness=3,StrokeLineJoin=PenLineJoin.Round,Stretch=Stretch.Uniform,Width=143,
-                    Height=64,Margin=new Thickness(18,0,4,0),IsHitTestVisible=false,VerticalAlignment=VerticalAlignment.Center};
-                Pulse(mark);DockPanel.SetDock(mark,Dock.Right);heroLayout.Children.Add(mark);heroLayout.Children.Add(copy);hero.Child=heroLayout;
+                hero.Padding=new Thickness(25,13,23,13);
+
+                var copy=hero.Child as FrameworkElement;
+                hero.Child=null;copy.VerticalAlignment=VerticalAlignment.Center;
+                var heroLayout=new DockPanel{ClipToBounds=true,MinHeight=174};
+                var mark=new Image{Source=(ImageSource)window.Resources["WireMark"],
+                    Width=218,Stretch=Stretch.Uniform,Margin=new Thickness(9,0,0,0),IsHitTestVisible=false,
+                    VerticalAlignment=VerticalAlignment.Center};
+                ApplyMarkPose(mark);DockPanel.SetDock(mark,Dock.Right);
+                heroLayout.Children.Add(mark);heroLayout.Children.Add(copy);hero.Child=heroLayout;
                 panel.Children.Add(hero);
                 panel.Children.Add(Card(Text("Рабочая среда",19,true),hardwareRows=new StackPanel()));
                 DrawHardware();

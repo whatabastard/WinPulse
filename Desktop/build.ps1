@@ -21,11 +21,11 @@ try {
     $icon = Join-Path $temp.FullName 'pulse.ico'
     $bitmap = [Drawing.Bitmap]::new(64,64)
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
-    $pen = [Drawing.Pen]::new([Drawing.ColorTranslator]::FromHtml('#CEA4FF'),5)
+    $pen = [Drawing.Pen]::new([Drawing.ColorTranslator]::FromHtml('#A17AF4'),5)
     $png = [IO.MemoryStream]::new()
     try {
         $graphics.SmoothingMode = 'AntiAlias'
-        $graphics.Clear([Drawing.ColorTranslator]::FromHtml('#2D203D'))
+        $graphics.Clear([Drawing.ColorTranslator]::FromHtml('#21172E'))
         $pen.LineJoin = 'Round'
         $points = [Drawing.Point[]]@([Drawing.Point]::new(4,32),[Drawing.Point]::new(17,32),
             [Drawing.Point]::new(24,14),[Drawing.Point]::new(34,52),[Drawing.Point]::new(42,24),

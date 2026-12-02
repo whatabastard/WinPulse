@@ -60,7 +60,7 @@ namespace WinPulseDesktop
             readonly TextBox report=new TextBox {IsReadOnly=true,TextWrapping=TextWrapping.Wrap,BorderThickness=new Thickness(0),
                 HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
             readonly ScrollViewer form;
-            readonly ProgressBar activity=new ProgressBar {Height=3,Foreground=Color("#CCA3FA"),Background=Color("#453151"),Margin=new Thickness(0,10,0,14)};
+            readonly ProgressBar activity=new ProgressBar {Height=3,Foreground=Color("#9866EF"),Background=Color("#39294F"),Margin=new Thickness(0,10,0,14)};
             Process process;
             bool waiting,finished,detail,ending;
             int completed;
@@ -70,6 +70,7 @@ namespace WinPulseDesktop
                 this.target=target;this.run=run;this.profile=profile;
                 using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Shell.xaml"))Window=(Window)XamlReader.Load(stream);
                 WireButtons(Window);
+                report.SetResourceReference(Control.BackgroundProperty,"PanelSurface");
                 var area=SystemParameters.WorkArea;
                 Window.MinWidth=Math.Min(Window.MinWidth,area.Width);Window.MinHeight=Math.Min(Window.MinHeight,area.Height);
                 Window.Width=Math.Min(Window.Width,area.Width);Window.Height=Math.Min(Window.Height,area.Height);
@@ -217,7 +218,7 @@ namespace WinPulseDesktop
                             double n;if(Double.TryParse(s,NumberStyles.Float,CultureInfo.InvariantCulture,out n) && n>0 && n<=1000)values.Add(n);
                         }
                         if(values.Count<2)continue;
-                        var path=new System.Windows.Shapes.Polyline{Stroke=Color("#CEA3FF"),StrokeThickness=1.8,Stretch=Stretch.Fill,Height=106,Margin=new Thickness(0,8,0,8)};
+                        var path=new System.Windows.Shapes.Polyline{Stroke=Color("#9F74F3"),StrokeThickness=1.8,Stretch=Stretch.Fill,Height=106,Margin=new Thickness(0,8,0,8)};
                         double max=values.Max();for(int i=0;i<values.Count;i++)path.Points.Add(new Point(i,max-values[i]));
                         actions.Children.Add(Card(Text("Время кадра",18,true),Text("Пик "+max.ToString("0.##")+" мс   ·   Кадров "+r[2]),path,
                             Text("Слева направо — ход записи. Каждая точка показывает самый долгий кадр в своей группе.\n1% low: "+r[3]+" FPS   ·   0,1% low: "+r[4]+" FPS",14)));any=true;
