@@ -4,52 +4,57 @@
  <WindowChrome.WindowChrome><WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="12" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
  <Window.Resources>
   <LinearGradientBrush x:Key="PanelSurface" StartPoint="0,.8" EndPoint="1,.2">
-   <GradientStop Color="#FC15121E"/><GradientStop Color="#E220192C" Offset=".61"/><GradientStop Color="#A714101F" Offset="1"/>
+   <GradientStop Color="#FC151922"/><GradientStop Color="#EB1C202B" Offset=".61"/><GradientStop Color="#E611141C" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="PanelEdge" StartPoint="0,0" EndPoint=".82,1">
-   <GradientStop Color="#B48879A3"/><GradientStop Color="#4049435B" Offset="1"/>
+   <GradientStop Color="#80666D80"/><GradientStop Color="#303F4657" Offset="1"/>
   </LinearGradientBrush>
   <DrawingImage x:Key="WireMark">
-   <DrawingImage.Drawing>
-    <DrawingGroup>
-     <GeometryDrawing Brush="Transparent" Geometry="M 0,0 H 320 V 250 H 0 Z"/>
-     <GeometryDrawing Geometry="M 29,76 L 106,21 228,34 292,93 280,174 211,227 91,230 29,173 Z M 29,76 L 91,230 106,21 211,227 228,34 280,174 29,76 292,93 91,230 M 29,173 L 292,93 M 29,173 L 228,34 M 280,174 L 91,230 M 106,21 L 280,174">
-      <GeometryDrawing.Pen><Pen Brush="#6363489E" Thickness="1"/></GeometryDrawing.Pen>
-     </GeometryDrawing>
-     <GeometryDrawing Geometry="M 6,177 C 20,151 114,100 212,71 C 278,51 313,53 310,66 M 15,150 H 28 M 21,144 V 156 M 271,211 H 284 M 278,204 V 218 M 74,49 V 58 M 69,54 H 79">
-      <GeometryDrawing.Pen><Pen Brush="#8F7952C0" Thickness="1"/></GeometryDrawing.Pen>
-     </GeometryDrawing>
-     <GeometryDrawing Brush="#2C174D" Geometry="M 77,68 L 113,68 135,145 168,78 200,145 223,68 254,68 210,203 194,210 168,135 122,207 107,211 Z"/>
-     <GeometryDrawing Geometry="M 68,60 L 107,60 129,142 162,74 196,142 222,60 251,60 198,201 162,122 112,201 Z">
-      <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint=".8,1">
-       <GradientStop Color="#9D78F2"/><GradientStop Color="#6740B5" Offset=".45"/><GradientStop Color="#33205D" Offset="1"/>
-      </LinearGradientBrush></GeometryDrawing.Brush>
-     </GeometryDrawing>
-     <GeometryDrawing Geometry="M 68,60 H 107 M 129,142 L 162,74 196,142 M 222,60 H 251">
-      <GeometryDrawing.Pen><Pen Brush="#C39E7DFF" Thickness="1"/></GeometryDrawing.Pen>
-     </GeometryDrawing>
-     <GeometryDrawing Geometry="M 310,66 C 307,89 228,143 129,172 C 60,193 12,199 6,177">
-      <GeometryDrawing.Pen><Pen Brush="#646A37CF" Thickness="8" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
-     </GeometryDrawing>
-     <GeometryDrawing Geometry="M 310,66 C 307,89 228,143 129,172 C 60,193 12,199 6,177">
-      <GeometryDrawing.Pen><Pen Brush="#DAA178FF" Thickness="2" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
-     </GeometryDrawing>
-     <GeometryDrawing Brush="#DAA278FF"><GeometryDrawing.Geometry><GeometryGroup>
-      <EllipseGeometry Center="89,179" RadiusX="3" RadiusY="3"/><EllipseGeometry Center="232,134" RadiusX="3" RadiusY="3"/>
-      <EllipseGeometry Center="106,21" RadiusX="2" RadiusY="2"/><EllipseGeometry Center="280,174" RadiusX="2" RadiusY="2"/>
-     </GeometryGroup></GeometryDrawing.Geometry></GeometryDrawing>
-    </DrawingGroup>
-   </DrawingImage.Drawing>
+   <DrawingImage.Drawing><DrawingGroup>
+    <GeometryDrawing Brush="Transparent" Geometry="M 0,0 H 360 V 280 H 0 Z"/>
+    <GeometryDrawing Geometry="M 22,222 L 148,263 343,187 220,145 Z">
+     <GeometryDrawing.Brush><RadialGradientBrush><GradientStop Color="#66566DB0"/><GradientStop Color="#00000000" Offset="1"/></RadialGradientBrush></GeometryDrawing.Brush>
+    </GeometryDrawing>
+    <GeometryDrawing Brush="#07090F" Geometry="M 27,120 L 200,54 330,126 330,180 158,250 27,178 Z"/>
+    <GeometryDrawing Geometry="M 27,120 L 200,54 330,126 158,199 Z">
+     <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#4C5266"/><GradientStop Color="#12151F" Offset=".43"/><GradientStop Color="#7B6257" Offset=".72"/><GradientStop Color="#171B27" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush>
+     <GeometryDrawing.Pen><Pen Brush="#737888" Thickness="1"/></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Brush="#191D29" Geometry="M 27,120 L 158,199 330,126 330,151 158,224 27,145 Z"/>
+    <GeometryDrawing Geometry="M 27,147 L 158,227 330,154 M 27,167 L 158,244 330,174 M 42,124 L 157,190 313,128">
+     <GeometryDrawing.Pen><Pen Brush="#70687992" Thickness="1"/></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Brush="#CE8B63" Geometry="M 43,119 L 49,117 60,124 55,127 Z M 62,112 L 68,109 80,117 74,120 Z M 84,103 L 91,100 103,108 97,111 Z M 107,94 L 114,91 126,99 120,102 Z M 131,85 L 138,82 150,90 144,93 Z M 155,76 L 162,73 174,81 168,84 Z M 286,131 L 293,128 305,135 298,138 Z M 264,140 L 271,137 283,144 276,147 Z M 242,149 L 249,146 261,153 254,156 Z M 220,158 L 227,155 239,162 232,165 Z M 198,167 L 205,164 217,171 210,174 Z M 176,176 L 183,173 195,180 188,183 Z"/>
+    <GeometryDrawing Brush="#090B12" Geometry="M 63,90 L 207,36 300,91 300,126 158,183 63,126 Z"/>
+    <GeometryDrawing Geometry="M 63,90 L 207,36 300,91 158,147 Z">
+     <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,.9"><GradientStop Color="#D1D0CF"/><GradientStop Color="#323846" Offset=".24"/><GradientStop Color="#8D8D92" Offset=".50"/><GradientStop Color="#323844" Offset=".72"/><GradientStop Color="#B6A496" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush>
+     <GeometryDrawing.Pen><Pen Brush="#BCBCBD" Thickness="1.5"/></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Geometry="M 63,90 L 158,147 300,91 300,105 158,163 63,107 Z">
+     <GeometryDrawing.Brush><LinearGradientBrush><GradientStop Color="#727B90"/><GradientStop Color="#11151F" Offset=".5"/><GradientStop Color="#5D4541" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush>
+    </GeometryDrawing>
+    <GeometryDrawing Geometry="M 74,88 L 206,43 287,91 M 72,99 L 158,151 291,99">
+     <GeometryDrawing.Pen><Pen Brush="#B6D0D5DF" Thickness=".8"/></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Brush="#11151F" Geometry="M 114,79 L 131,73 157,95 163,62 179,56 201,79 207,45 224,54 215,103 199,110 177,87 170,121 153,126 Z"/>
+    <GeometryDrawing Geometry="M 114,79 L 131,73 157,95 163,62 179,56 M 201,79 L 207,45 M 153,126 L 170,121 177,87">
+     <GeometryDrawing.Pen><Pen Brush="#92ABB6CD" Thickness="1"/></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Geometry="M 46,172 L 154,235 315,171">
+     <GeometryDrawing.Pen><Pen Brush="#70C78667" Thickness="2"/></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Brush="#D69E77"><GeometryDrawing.Geometry><GeometryGroup><EllipseGeometry Center="47,136" RadiusX="2.5" RadiusY="2.5"/><EllipseGeometry Center="316,142" RadiusX="2.5" RadiusY="2.5"/><EllipseGeometry Center="157,210" RadiusX="2.5" RadiusY="2.5"/></GeometryGroup></GeometryDrawing.Geometry></GeometryDrawing>
+   </DrawingGroup></DrawingImage.Drawing>
   </DrawingImage>
   <Style TargetType="Button">
-   <Setter Property="Background" Value="#A21C1927"/><Setter Property="Foreground" Value="#F6EEFF"/><Setter Property="BorderBrush" Value="#685577"/>
+   <Setter Property="Background" Value="#CA1C202B"/><Setter Property="Foreground" Value="#F1F2F7"/><Setter Property="BorderBrush" Value="#545B6E"/>
    <Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="14,8"/><Setter Property="FontSize" Value="15"/>
    <Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-    <Border x:Name="face" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-     <Grid><Border x:Name="shine" Background="#307E56C5" Opacity="0" CornerRadius="4" IsHitTestVisible="False"/><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Grid>
+    <Border x:Name="face" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+     <Grid><Border x:Name="shine" Background="#245E73A8" Opacity="0" CornerRadius="4" IsHitTestVisible="False"/><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Grid>
     </Border>
-    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="#A587F4"/><Setter TargetName="shine" Property="Opacity" Value="1"/></Trigger>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="#A8B7E9"/><Setter TargetName="shine" Property="Opacity" Value="1"/></Trigger>
     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="White"/></Trigger>
     <Trigger Property="IsPressed" Value="True"><Setter TargetName="face" Property="Opacity" Value=".72"/></Trigger>
     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="face" Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers>
@@ -59,20 +64,20 @@
    <Setter Property="Foreground" Value="#FAF5FF"/><Setter Property="Padding" Value="10,7"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
     <Border x:Name="item" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
-    <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#AD4B3474"/></Trigger>
-     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="#C45E418B"/></Trigger></ControlTemplate.Triggers>
+    <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#C13C4765"/></Trigger>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="#D342506E"/></Trigger></ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="ComboBox">
    <Setter Property="Foreground" Value="#FAF5FF"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
     <Grid><ToggleButton x:Name="toggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-     <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="box" Background="#D822192E" CornerRadius="7" BorderThickness="1" BorderBrush="#9878588D">
+     <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="box" Background="#ED1C202C" CornerRadius="7" BorderThickness="1" BorderBrush="#806A7489">
       <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Stroke="#E8D8FC" StrokeThickness="1.5" Data="M0,0 L5,5 10,0"/>
      </Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#A786F2"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
      </ToggleButton>
      <ContentPresenter Margin="12,7,34,7" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
      <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-      <Border Background="#FA1E1728" CornerRadius="7" BorderThickness="1" BorderBrush="#8E705482" Margin="0,3,0,0" Padding="3" MinWidth="{Binding ActualWidth,ElementName=toggle}">
+      <Border Background="#FF1B202C" CornerRadius="7" BorderThickness="1" BorderBrush="#80748298" Margin="0,3,0,0" Padding="3" MinWidth="{Binding ActualWidth,ElementName=toggle}">
        <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
       </Border></Popup></Grid>
    </ControlTemplate></Setter.Value></Setter>
@@ -102,21 +107,21 @@
     <ContentPresenter x:Name="details" Visibility="Collapsed" Margin="17,6,0,0"/></StackPanel>
     <ControlTemplate.Triggers><Trigger Property="IsExpanded" Value="True"><Setter TargetName="details" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter></Style>
-  <Style TargetType="TextBox"><Setter Property="Background" Value="#EA181321"/><Setter Property="Foreground" Value="#F7F3FF"/><Setter Property="CaretBrush" Value="White"/><Setter Property="Padding" Value="10,7"/><Setter Property="FontSize" Value="15"/><Setter Property="BorderBrush" Value="#72637C"/></Style>
+  <Style TargetType="TextBox"><Setter Property="Background" Value="#F0121620"/><Setter Property="Foreground" Value="#F7F3FF"/><Setter Property="CaretBrush" Value="White"/><Setter Property="Padding" Value="10,7"/><Setter Property="FontSize" Value="15"/><Setter Property="BorderBrush" Value="#5B6375"/></Style>
   <Style TargetType="DataGrid"><Setter Property="Background" Value="{StaticResource PanelSurface}"/><Setter Property="Foreground" Value="#F6F1FF"/><Setter Property="RowBackground" Value="#120B0815"/><Setter Property="AlternatingRowBackground" Value="#36382A50"/><Setter Property="BorderBrush" Value="#584565"/><Setter Property="GridLinesVisibility" Value="Horizontal"/><Setter Property="HorizontalGridLinesBrush" Value="#45384F"/><Setter Property="RowHeight" Value="34"/><Setter Property="ColumnHeaderHeight" Value="34"/></Style>
   <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#35274A"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="8,4"/></Style>
  </Window.Resources>
  <Border CornerRadius="12" BorderBrush="{StaticResource PanelEdge}" BorderThickness="1" ClipToBounds="True">
   <Border.Background>
    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#FC14121C"/>
-    <GradientStop Offset=".58" Color="#FD09090F"/>
-    <GradientStop Offset="1" Color="#FC17131F"/>
+    <GradientStop Color="#FF10121A"/>
+    <GradientStop Offset=".58" Color="#FF090B10"/>
+    <GradientStop Offset="1" Color="#FF11131B"/>
    </LinearGradientBrush>
   </Border.Background>
   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="246"/><ColumnDefinition/></Grid.ColumnDefinitions>
    <Grid Grid.Column="1" ClipToBounds="True" IsHitTestVisible="False">
-    <Rectangle Opacity=".24"><Rectangle.Fill>
+    <Rectangle Opacity=".12"><Rectangle.Fill>
      <DrawingBrush TileMode="Tile" Viewport="0,0,96,96" ViewportUnits="Absolute" Viewbox="0,0,96,96" ViewboxUnits="Absolute">
       <DrawingBrush.Drawing><DrawingGroup>
        <GeometryDrawing Geometry="M .5,96 V .5 H 96 M 24,.5 V 96 M 48,.5 V 96 M 72,.5 V 96 M .5,24 H 96 M .5,48 H 96 M .5,72 H 96">
@@ -129,34 +134,35 @@
      </DrawingBrush>
     </Rectangle.Fill></Rectangle>
     <Border><Border.Background><RadialGradientBrush Center=".82,.2" GradientOrigin=".82,.2" RadiusX=".68" RadiusY=".6">
-     <GradientStop Color="#423E2A56"/><GradientStop Offset="1" Color="#00100D21"/>
+     <GradientStop Color="#504A3650"/><GradientStop Offset="1" Color="#000D111B"/>
     </RadialGradientBrush></Border.Background></Border>
-    <Viewbox Stretch="UniformToFill" Opacity=".43"><Canvas Width="1050" Height="810">
+    <Border IsHitTestVisible="False"><Border.Background><RadialGradientBrush Center=".1,.5" GradientOrigin=".1,.5" RadiusX=".6" RadiusY=".8"><GradientStop Color="#242B4A95"/><GradientStop Offset="1" Color="#00000000"/></RadialGradientBrush></Border.Background></Border>
+    <Viewbox Stretch="UniformToFill" Opacity=".13"><Canvas Width="1050" Height="810">
      <Path Stroke="#5758417E" StrokeThickness="1" Data="M 0,520 L 215,341 630,378 992,98 M 0,679 L 215,341 450,770 630,378 1050,567 M 215,341 L 462,139 630,378 992,98 1050,567 450,770 Z"/>
      <Path Stroke="#8A7253A9" StrokeThickness="1" Data="M 209,341 H 221 M 215,335 V 347 M 624,378 H 636 M 630,372 V 384 M 986,98 H 998 M 992,92 V 104 M 444,770 H 456 M 450,764 V 776"/>
     </Canvas></Viewbox>
-    <Image x:Name="PageMark" Source="{StaticResource WireMark}" Width="420" Opacity=".18"
+    <Image x:Name="PageMark" Source="{StaticResource WireMark}" Width="420" Opacity=".055"
            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,30,38,0"/>
     <Path VerticalAlignment="Top" HorizontalAlignment="Left" Margin="30,22,0,0" Stroke="#8F7658A6" StrokeThickness="1" Data="M0,4 V0 H18 M22,0 H29 M34,0 H37"/>
    </Grid>
-   <Border Background="{StaticResource PanelSurface}" BorderBrush="#52453A5F" BorderThickness="0,0,1,0" CornerRadius="12,0,0,12"/>
+   <Border Background="{StaticResource PanelSurface}" BorderBrush="#40404B61" BorderThickness="0,0,1,0" CornerRadius="12,0,0,12"/>
    <DockPanel Margin="17,24,17,18">
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,34">
-     <Path x:Name="BrandPulse" Data="M1,17 L9,17 14,6 19,28 24,12 28,17 35,17" Stroke="#A17AF4" StrokeThickness="3" StrokeLineJoin="Round" VerticalAlignment="Center"/>
+     <Path x:Name="BrandPulse" Data="M1,17 L9,17 14,6 19,28 24,12 28,17 35,17" Stroke="#DDAB87" StrokeThickness="3" StrokeLineJoin="Round" VerticalAlignment="Center"/>
      <TextBlock x:Name="BrandTitle" Text="WinPulse" FontSize="25" FontWeight="SemiBold" Margin="9,0,0,0"/>
     </StackPanel>
-    <TextBlock DockPanel.Dock="Bottom" Text="WinPulse  7.12 Designfix" Foreground="#B4A6BF" Margin="10,0,0,0"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><Grid><StackPanel x:Name="Nav"/><Border x:Name="ActivePill" Visibility="Hidden" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" Width="4" Height="24" CornerRadius="2" Background="#A57AFF"><Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="#8545EF" Opacity=".8"/></Border.Effect><Border.RenderTransform><TranslateTransform/></Border.RenderTransform></Border></Grid></ScrollViewer>
+    <TextBlock DockPanel.Dock="Bottom" Text="WinPulse  7.13 Release" Foreground="#8C95AB" Margin="10,0,0,0"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><Grid><StackPanel x:Name="Nav"/><Border x:Name="ActivePill" Visibility="Hidden" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" Width="4" Height="24" CornerRadius="2" Background="#D9A17C"><Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="#C48765" Opacity=".8"/></Border.Effect><Border.RenderTransform><TranslateTransform/></Border.RenderTransform></Border></Grid></ScrollViewer>
    </DockPanel>
    <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="43"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
     <Grid x:Name="TitleBar" Background="Transparent">
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,7,4">
-      <Button x:Name="Min" Content="−" AutomationProperties.Name="Свернуть" Width="46" Height="32" FontSize="18" Padding="0" Margin="2" Background="Transparent" BorderThickness="0"/>
+      <Button x:Name="Min" Content="-" AutomationProperties.Name="Свернуть" Width="46" Height="32" FontSize="18" Padding="0" Margin="2" Background="Transparent" BorderThickness="0"/>
       <Button x:Name="Max" Content="□" AutomationProperties.Name="Развернуть или восстановить" Width="46" Height="32" FontSize="18" Padding="0" Margin="2" Background="Transparent" BorderThickness="0"/>
       <Button x:Name="CloseButton" Content="×" AutomationProperties.Name="Закрыть" Width="46" Height="32" FontSize="18" Padding="0" Margin="2" Background="Transparent" BorderThickness="0"/>
      </StackPanel>
     </Grid>
-    <StackPanel Grid.Row="1" Margin="30,8,30,18"><TextBlock x:Name="Heading" FontSize="32" FontWeight="SemiBold"/><TextBlock x:Name="Intro" Foreground="#D0C3DA" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0"/></StackPanel>
+    <StackPanel Grid.Row="1" Margin="30,8,30,18"><TextBlock x:Name="Heading" FontSize="32" FontWeight="SemiBold"/><TextBlock x:Name="Intro" Foreground="#B4BCCE" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0"/></StackPanel>
     <ContentControl Grid.Row="2" Margin="30,0,30,24" x:Name="Body" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
    </Grid>
    <Grid x:Name="Splash" Grid.ColumnSpan="2" Background="#AF110B1C" Visibility="Collapsed" Panel.ZIndex="5">

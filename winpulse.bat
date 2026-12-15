@@ -15,8 +15,8 @@ rem ============================================================
 setlocal DisableDelayedExpansion
 set "WP_ROOT=%~dp0"
 setlocal EnableDelayedExpansion
-set "WP_VERSION=7.1"
-set "WP_CODENAME=Rebuild"
+set "WP_VERSION=7.13"
+set "WP_CODENAME=Release"
 set "WP_EXIT_CODE=0"
 set "OLD_CP="
 for /f "tokens=2 delims=:" %%a in ('chcp 2^>nul') do set "OLD_CP=%%a"
@@ -1423,6 +1423,7 @@ if errorlevel 1 (
 )
 set /a CS_PAGE=1
 set "CS_MSG="
+if defined WP_DESKTOP_SELECTION goto :CS_DESKTOP
 call "%WP_LIB%\core.cmd" :MSG "Опрос гвардов по !BLK_COUNT! блокам, несколько секунд"
 call "%WP_LIB%\blocks.cmd" :BLOCKS_VERDICT_ALL
 :CS_LOOP
@@ -1526,6 +1527,39 @@ if /i "!CS_CMD!"=="P" (
 if /i "!CS_CMD!"=="X" goto :CS_APPLY
 set "CS_MSG=Неизвестная команда: !CS_CMD!"
 goto :CS_LOOP
+
+:CS_DESKTOP
+rem Only validated block numbers cross the desktop boundary. Never execute profile content.
+set WP_DESKTOP_SELECTION | "%SystemRoot%\System32\findstr.exe" /r /x /c:"WP_DESKTOP_SELECTION=[0-9][0-9,]*" >nul
+if errorlevel 1 goto :EXIT
+call "%WP_LIB%\blocks.cmd" :BLOCKS_CLEAR
+set "_cs_ids=!WP_DESKTOP_SELECTION:,= !"
+for %%n in (!_cs_ids!) do (
+    call "%WP_LIB%\blocks.cmd" :BLOCKS_NORM %%n
+    if not defined _NM goto :EXIT
+    for %%v in (!_NM!) do set "SEL_%%v=1"
+)
+set "WP_UWP_MODE=selective"
+set "WP_VISUAL_PROFILE=!WP_VISUAL_CHOICE!"
+if /i "!WP_VISUAL_PROFILE!"=="Auto" set "WP_VISUAL_PROFILE=Keep"
+call "%WP_LIB%\blocks.cmd" :BLOCKS_VERDICT_ALL
+call "%WP_LIB%\blocks.cmd" :BLOCKS_CONFLICT
+if errorlevel 1 (
+    call "%WP_LIB%\core.cmd" :FAIL "Конфликт выбранных блоков"
+    call "%WP_LIB%\core.cmd" :PAUSE_SAFE
+    goto :MAIN_MENU
+)
+call "%WP_LIB%\blocks.cmd" :BLOCKS_SELSTAT
+if !BS_N! equ 0 goto :MAIN_MENU
+call "%WP_LIB%\blocks.cmd" :BLOCKS_PLAN
+if not "!WP_DRYRUN!"=="1" (
+    call "%WP_LIB%\core.cmd" :CONFIRM "Применить сохраненный набор блоков" N
+    if errorlevel 1 goto :MAIN_MENU
+)
+call :MODE_PREP "CONSTRUCTOR"
+if errorlevel 1 goto :MAIN_MENU
+call "%WP_LIB%\blocks.cmd" :BLOCKS_APPLY
+goto :MODE_SUMMARY
 
 :CS_APPLY
 call "%WP_LIB%\blocks.cmd" :BLOCKS_CONFLICT

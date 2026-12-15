@@ -3,7 +3,7 @@ const galleryAssets = new URL('./assets/', document.currentScript.src);
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const palette = ['#ac94ff','#00E5FF','#10B981'];
+const palette = ['#e8b58f','#00E5FF','#10B981'];
 function theme(index) {
   document.documentElement.style.setProperty('--accent', palette[index]);
   all('[data-theme]').forEach((el,i) => el.setAttribute('aria-pressed',i===index));
@@ -15,6 +15,7 @@ all('[data-theme]').forEach((button,index) => button.onclick = () => {
 });
 const slides = [
   ['Обзор','screen-overview','Характеристики рабочей среды помогают проверить, как движок определил ПК.',64,63],
+  ['Выборочные твики','tweaks','Польза, риск и причины рекомендаций. Выбранный набор проверяется перед применением.',58,65],
   ['Каталог твиков','catalog','Поиск по каталогу помогает найти нужный блок и посмотреть его состав.',60,25],
   ['Диагностика','diagnostics','Выбери проверку состояния Windows, железа или защитных ограничений.',66,40],
   ['Восстановление','restore','Здесь доступны точки восстановления и история сессий.',62,38],
@@ -29,7 +30,7 @@ pin.onmouseleave=()=>showTip(false);
 pin.onkeydown=e=>{if(e.key==='Escape')showTip(false)};
 function selectSlide(index){
   const [name,file,caption,x,y]=slides[index], image=one('#shot');
-  image.src=new URL(file+'.png', galleryAssets).href;image.alt='WinPulse — '+name;
+  image.src=new URL(file+'.png', galleryAssets).href;image.alt='WinPulse - '+name;
   tip.textContent=caption;showTip(false);
   one('.gallery').style.setProperty('--px',x+'%');
   one('.gallery').style.setProperty('--py',y+'%');

@@ -28,27 +28,37 @@ namespace WinPulseDesktop
 
         async void LaunchSession(string target,string run)
         {
-            if(offline || !ValidSession(target,run,visual))return;
-            if(window.IsEnabled==false)return;
+            await ExecuteSession(target,run,visual,null);
+        }
+        async Task<bool> ExecuteSession(string target,string run,string profile,string selected)
+        {
+            if(offline || !ValidSession(target,run,profile) || !window.IsEnabled)return false;
+            if(selected!=null && (target!="CONSTRUCTOR" || !ValidSelectionArguments(selected)))throw new ArgumentException("Неверный набор блоков.");
+            bool success=false;
             try {
                 window.IsEnabled=false;
                 var start=new ProcessStartInfo(Assembly.GetExecutingAssembly().Location,
-                    "--session "+target+" "+run+" "+visual){UseShellExecute=true,Verb="runas",WorkingDirectory=Root};
+                    "--session "+target+" "+run+" "+profile+(selected==null?"":" "+selected)){UseShellExecute=true,Verb="runas",WorkingDirectory=Root};
                 using(var worker=Process.Start(start)){
                     window.Hide();
                     await Task.Run(()=>worker.WaitForExit());
+                    success=worker.ExitCode==0;
                 }
             } catch(Win32Exception e){
                 if(e.NativeErrorCode!=1223)MessageBox.Show(window,e.Message,"WinPulse");
             } catch(Exception e){MessageBox.Show(e.Message,"WinPulse");}
             finally {if(!closed){window.IsEnabled=true;window.Show();window.Activate();}}
+            return success;
         }
 
         sealed class SessionView
         {
             public readonly Window Window;
             readonly string token="WP"+Guid.NewGuid().ToString("N");
-            readonly string target,run,profile;
+            readonly string target,run,profile,selected;
+            public int ResultCode=1;
+            bool sawResult;
+            int failures;
             readonly StackPanel actions=new StackPanel();
             readonly List<string[]> records=new List<string[]>();
             readonly StringBuilder screen=new StringBuilder(), transcript=new StringBuilder();
@@ -60,14 +70,14 @@ namespace WinPulseDesktop
             readonly TextBox report=new TextBox {IsReadOnly=true,TextWrapping=TextWrapping.Wrap,BorderThickness=new Thickness(0),
                 HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
             readonly ScrollViewer form;
-            readonly ProgressBar activity=new ProgressBar {Height=3,Foreground=Color("#9866EF"),Background=Color("#39294F"),Margin=new Thickness(0,10,0,14)};
+            readonly ProgressBar activity=new ProgressBar {Height=3,Foreground=Color("#E8B58F"),Background=Color("#42352E"),Margin=new Thickness(0,10,0,14)};
             Process process;
             bool waiting,finished,detail,ending;
             int completed;
             string currentKind,argument;
-            public SessionView(string target,string run,string profile,bool offline)
+            public SessionView(string target,string run,string profile,bool offline,string selected=null)
             {
-                this.target=target;this.run=run;this.profile=profile;
+                this.target=target;this.run=run;this.profile=profile;this.selected=selected;
                 using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Shell.xaml"))Window=(Window)XamlReader.Load(stream);
                 WireButtons(Window);
                 report.SetResourceReference(Control.BackgroundProperty,"PanelSurface");
@@ -81,6 +91,9 @@ namespace WinPulseDesktop
                 Find<TextBlock>("Intro").Text=run=="plan"?"Предпросмотр изменений":run=="live"?"Применение с проверками этого ПК":"Проверки и действия для этого ПК";
                 var nav=Find<StackPanel>("Nav");
                 running.Children.Add(Card(step,lastEvent,Row(Button("Подробный журнал",()=>{detail=true;Render();}))));
+                nav.Children.Add(Text(run=="plan"?"ПРЕДПРОСМОТР":run=="live"?"ПРИМЕНЕНИЕ":"ИНСТРУМЕНТ",15,true));
+                if(run=="plan")nav.Children.Add(Text("Твики не записываются. Движок может сохранить отчеты и настройки самого WinPulse.",13));
+                if(selected!=null)nav.Children.Add(Text("Набор: "+selected+"\nUWP: выборочно",13));
                 nav.Children.Add(phase);nav.Children.Add(activity);nav.Children.Add(counts);
                 nav.Children.Add(Button("Журнал сессии",()=>{detail=!detail;Render();}));
                 nav.Children.Add(Button("Завершить",()=>Window.Close()));
@@ -118,6 +131,8 @@ namespace WinPulseDesktop
                         RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,
                         StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
                     start.EnvironmentVariables["WP_DESKTOP_TOKEN"]=token;
+                    start.EnvironmentVariables.Remove("WP_DESKTOP_SELECTION");
+                    if(selected!=null)start.EnvironmentVariables["WP_DESKTOP_SELECTION"]=selected;
                     using(var child=new Process {StartInfo=start}){
                         child.Start();process=child;activity.IsIndeterminate=Motion;
                         var errors=child.StandardError.ReadToEndAsync();
@@ -127,12 +142,14 @@ namespace WinPulseDesktop
                         await Task.Run(()=>child.WaitForExit());
                         if(!String.IsNullOrWhiteSpace(diagnostics))Append(diagnostics.TrimEnd());
                         phase.Text=ending?"Остановлено на вопросе":child.ExitCode==0?"Сессия завершена":"Код завершения: "+child.ExitCode;
+                        ResultCode=!ending && child.ExitCode==0 && (selected==null || sawResult && failures==0)?0:1;
                     }
                 }catch(Exception ex){phase.Text="Ошибка запуска";Append(ex.Message);}
                 finally {
                     process=null;finished=true;waiting=false;activity.IsIndeterminate=false;detail=false;
                     actions.IsEnabled=true;actions.Children.Clear();
                     actions.Children.Add(Card(Text(phase.Text,23,true),Text(outcome??screen.ToString().Trim())));
+                    actions.Children.Add(Card(Text("Что дальше",18,true),Text(run=="plan"?"Прочитай ошибки и пропуски. Предпросмотр не обещает прирост. При применении защитные проверки проверят состояние еще раз.":"Сохрани журнал. Перезагрузи компьютер, если требуется. Повтори привычную задачу и тот же замер. Если поведение ухудшилось, верни изменения в разделе «Восстановление». Удаленные файлы и приложения журнал возвращает не всегда.")));
                     actions.Children.Add(Row(Button("Вернуться в WinPulse",()=>Window.Close(),true),Button("Весь журнал",()=>{detail=true;Render();})));
                     Render();if(ending)Window.Close();
                 }
@@ -156,6 +173,7 @@ namespace WinPulseDesktop
                     case "done":completed++;counts.Text="Завершено блоков: "+completed;return;
                     case "result":case "rollback":
                         if(fields.Length==5){
+                            if(fields[0]=="result"){sawResult=true;if(!Int32.TryParse(fields[2],out failures))failures=1;}
                             outcome=fields[0]=="rollback"?"Возвращено: "+fields[1]+"   ·   Ошибок: "+fields[2]+"   ·   Пропущено: "+fields[3]+"   ·   Необратимо: "+fields[4]:
                                 "Применено: "+fields[1]+"   ·   Ошибок: "+fields[2]+"   ·   Пропущено: "+fields[3]+"   ·   В плане: "+fields[4];
                             counts.Text=outcome;
@@ -221,7 +239,7 @@ namespace WinPulseDesktop
                         var path=new System.Windows.Shapes.Polyline{Stroke=Color("#9F74F3"),StrokeThickness=1.8,Stretch=Stretch.Fill,Height=106,Margin=new Thickness(0,8,0,8)};
                         double max=values.Max();for(int i=0;i<values.Count;i++)path.Points.Add(new Point(i,max-values[i]));
                         actions.Children.Add(Card(Text("Время кадра",18,true),Text("Пик "+max.ToString("0.##")+" мс   ·   Кадров "+r[2]),path,
-                            Text("Слева направо — ход записи. Каждая точка показывает самый долгий кадр в своей группе.\n1% low: "+r[3]+" FPS   ·   0,1% low: "+r[4]+" FPS",14)));any=true;
+                            Text("Слева направо - ход записи. Каждая точка показывает самый долгий кадр в своей группе.\n1% low: "+r[3]+" FPS   ·   0,1% low: "+r[4]+" FPS",14)));any=true;
                     }
                 }
                 return any;

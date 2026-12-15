@@ -21,11 +21,11 @@ try {
     $icon = Join-Path $temp.FullName 'pulse.ico'
     $bitmap = [Drawing.Bitmap]::new(64,64)
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
-    $pen = [Drawing.Pen]::new([Drawing.ColorTranslator]::FromHtml('#A17AF4'),5)
+    $pen = [Drawing.Pen]::new([Drawing.ColorTranslator]::FromHtml('#E8B58F'),5)
     $png = [IO.MemoryStream]::new()
     try {
         $graphics.SmoothingMode = 'AntiAlias'
-        $graphics.Clear([Drawing.ColorTranslator]::FromHtml('#21172E'))
+        $graphics.Clear([Drawing.ColorTranslator]::FromHtml('#151922'))
         $pen.LineJoin = 'Round'
         $points = [Drawing.Point[]]@([Drawing.Point]::new(4,32),[Drawing.Point]::new(17,32),
             [Drawing.Point]::new(24,14),[Drawing.Point]::new(34,52),[Drawing.Point]::new(42,24),
@@ -43,7 +43,7 @@ try {
     $flags = @('/nologo','/target:winexe','/platform:x64','/optimize+','/warnaserror+','/codepage:65001',
         "/out:$exe","/win32manifest:$manifest","/win32icon:$icon","/resource:$PSScriptRoot\Shell.xaml,Shell.xaml")
     foreach ($name in $references) { $flags += '/reference:' + (Join-Path $fx $name) }
-    $sources = @('WinPulse.cs','SessionView.cs','WorkspacePages.cs','Visuals.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('WinPulse.cs','SessionView.cs','WorkspacePages.cs','Visuals.cs','TweaksPage.cs','HealthPage.cs','ProductPages.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     & $csc @flags @sources
     if ($LASTEXITCODE -ne 0) { throw "Ошибка компилятора $LASTEXITCODE" }
     Copy-Item -LiteralPath $exe -Destination (Join-Path $root 'WinPulse.exe') -Force

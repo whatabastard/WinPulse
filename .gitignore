@@ -9,3 +9,7 @@ __pycache__/
 .vs/
 .vscode/
 *.zip
+
+/.selected_profile.json
+/.selected_profile.json.tmp
+/releases/

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -21,8 +21,8 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("WinPulse")]
 [assembly: AssemblyProduct("WinPulse")]
-[assembly: AssemblyVersion("7.12.0.0")]
-[assembly: AssemblyFileVersion("7.12.0.0")]
+[assembly: AssemblyVersion("7.13.0.0")]
+[assembly: AssemblyFileVersion("7.13.0.0")]
 
 namespace WinPulseDesktop
 {
@@ -32,6 +32,9 @@ namespace WinPulseDesktop
         public string id { get; set; } public string key { get; set; } public string title { get; set; }
         public string category { get; set; } public string context { get; set; } public string explanation { get; set; }
         public Operation[] operations { get; set; }
+        public string friendlyTitle { get; set; } public string topic { get; set; } public int risk { get; set; }
+        public string benefit { get; set; } public string before { get; set; } public string after { get; set; } public string rollback { get; set; }
+        public bool irreversible { get; set; } public bool reboot { get; set; }
     }
     public class Catalog
     {
@@ -50,7 +53,7 @@ namespace WinPulseDesktop
     sealed partial class Shell
     {
         static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
-        static readonly string[] Pages = {"Обзор","Начало работы","Каталог","Автозагрузка","Фон приложений","Восстановление","Справка","Диагностика","Измерения","Обслуживание","Конструктор","Настройки"};
+        static readonly string[] Pages = {"Обзор","Начало работы","Каталог","Автозагрузка","Фон приложений","Восстановление","Справка","Диагностика","Измерения","Обслуживание","Выборочные твики","Настройки"};
         static readonly string[] NavMarks = {
             "M1,7 L7,1 13,7 M3,6 L3,13 11,13 11,6", "M3,2 L12,7 3,12 Z",
             "M1,2 H6 V6 H1 Z M8,2 H13 V6 H8 Z M1,8 H6 V12 H1 Z M8,8 H13 V12 H8 Z",
@@ -76,14 +79,19 @@ namespace WinPulseDesktop
             new Tool("Диагностика","SYSINFO","Информация о системе","Посмотреть сборку, оборудование и результат детекта движка."),
             new Tool("Диагностика","MATRIX","Матрица защиты","Узнать, какие проверки разрешают или блокируют изменения на этом ПК."),
             new Tool("Диагностика","DETECTREPAIR","Починка детекта","Открыть меню восстановления определения оборудования."),
+            new Tool("Диагностика","DRIVERS","Проверка драйверов","Найти ошибки подключенных устройств, посмотреть версии и сведения о подписи."),
+            new Tool("Диагностика","STABILITY","Стабильность Windows","Ошибки системы и приложений за последние 7 дней с объяснением ограничений."),
+            new Tool("Диагностика","NETWORK","Проверка подключения","Адаптеры, DNS, шлюзы и короткий тест доступности сети."),
+            new Tool("Обслуживание","POWERREPORT","Батарея и питание","Заряд, оценка емкости батареи и активная схема питания."),
+            new Tool("Обслуживание","STORAGE","Место на дисках","Посмотреть свободное место перед выбором очистки."),
             new Tool("Измерения","BENCH","Бенчмарк","Снять замер и сравнить его с предыдущим запуском."),
             new Tool("Измерения","BOOTTIME","Время загрузки","Посмотреть записи загрузки Windows из системного журнала."),
             new Tool("Измерения","FRAMETIME","Время кадра","Измерить плавность игры. Для записи нужен PresentMon."),
-            new Tool("Обслуживание","MAINT","Обслуживание системы","Запустить блок обслуживания после проверки гвардов и точки восстановления."),
+            new Tool("Обслуживание","MAINT","Обслуживание системы","Запустить блок обслуживания после проверки защитных проверок и точки восстановления."),
             new Tool("Обслуживание","PANELS","Панели Windows","Открыть устройства, службы и параметры электропитания."),
             new Tool("Восстановление","RESTORE","Точки восстановления","Посмотреть доступные точки и открыть средства восстановления Windows."),
             new Tool("Восстановление","HISTORY","История сессий","Просмотреть журналы, сохранённые WinPulse."),
-            new Tool("Конструктор","CONSTRUCTOR","Выбор блоков","Собрать свой набор, проверить конфликты и посмотреть вердикты гвардов."),
+            new Tool("Выборочные твики","CONSTRUCTOR","Выбор блоков","Сохранить набор с пояснениями, проверить и применить тот же выбор."),
             new Tool("Настройки","SETTINGS","Параметры WinPulse","Настроить уровень пользователя, оформление, замеры и хранение сессий."),
             new Tool("Справка","SEARCH","Поиск по документам","Найти упоминания параметра в исходных руководствах."),
             new Tool("Автозагрузка","AUTORUN","Редактор автозагрузки","Открыть редактор с журналированием изменений.")
@@ -114,6 +122,7 @@ namespace WinPulseDesktop
             WireButtons(window);
             catalog=json.Deserialize<Catalog>(File.ReadAllText(Path.Combine(Root,@"Main\Help\catalog.json"),Encoding.UTF8));
             if(catalog.schemaVersion!=1 || catalog.blocks==null || catalog.blocks.Length==0) throw new InvalidDataException("Проверь файл Main\\Help\\catalog.json.");
+            LoadSelection();
             var work=SystemParameters.WorkArea;
             window.MinWidth=Math.Min(window.MinWidth,work.Width);window.MinHeight=Math.Min(window.MinHeight,work.Height);
             window.Width=Math.Min(window.Width,work.Width);window.Height=Math.Min(window.Height,work.Height);
@@ -124,7 +133,7 @@ namespace WinPulseDesktop
                 string target=page;
                 Button b=Button(page,delegate { Navigate(target); });
                 var icon=new System.Windows.Shapes.Path {Data=Geometry.Parse(NavMarks[Array.IndexOf(Pages,page)]),
-                    Width=21,Height=21,Stretch=Stretch.Uniform,Stroke=Color("#9D83EA"),StrokeThickness=1.4,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)};
+                    Width=21,Height=21,Stretch=Stretch.Uniform,Stroke=Color("#A6B3E7"),StrokeThickness=1.4,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)};
                 b.FontSize=16;b.Padding=new Thickness(14,9,8,9);
                 b.Content=Row(icon,new TextBlock{Text=page,VerticalAlignment=VerticalAlignment.Center});
                 AutomationProperties.SetName(b,page);
@@ -151,7 +160,7 @@ namespace WinPulseDesktop
         static Button Button(string title,Action click,bool primary=false)
         {
             var b=new Button {Content=title,Margin=new Thickness(0,4,8,4)};
-            if(primary){b.Background=Color("#E5513878");b.Foreground=Color("#FBF4FF");b.FontWeight=FontWeights.SemiBold;}
+            if(primary){b.Background=new LinearGradientBrush(Tint("#D99971"),Tint("#9C593F"),90);b.BorderBrush=Color("#E8B698");b.Foreground=Color("#FFFFFF");b.FontWeight=FontWeights.SemiBold;}
             b.Click+=delegate { try{click();}catch(Exception ex){MessageBox.Show(ex.Message,"WinPulse",MessageBoxButton.OK,MessageBoxImage.Warning);} };
             return b;
         }
@@ -167,7 +176,7 @@ namespace WinPulseDesktop
         }
         static ComboBox Picker(string name,string[] values,int selected)
         {
-            var box=new ComboBox {ItemsSource=values,SelectedIndex=selected,MinWidth=175,FontSize=15,Padding=new Thickness(7,4,7,4),Margin=new Thickness(0,3,0,8),HorizontalAlignment=HorizontalAlignment.Left};
+            var box=new ComboBox {ItemsSource=values,SelectedIndex=selected,MinWidth=175,FontSize=15,Padding=new Thickness(7,4,7,4),Margin=new Thickness(0,3,12,8),HorizontalAlignment=HorizontalAlignment.Left};
             AutomationProperties.SetName(box,name);
             return box;
         }
@@ -224,7 +233,7 @@ namespace WinPulseDesktop
             Find<Image>("PageMark").Visibility=page==Pages[0]?Visibility.Collapsed:Visibility.Visible;
             SelectPill(links[page]);
             if(!snapshot)QueueReveal();
-            foreach(var pair in links)pair.Value.Background=Color(pair.Key==page?"#C3402F5C":"#001C1824");
+            foreach(var pair in links)pair.Value.Background=Color(pair.Key==page?"#B02A2D3D":"#00161A24");
             Find<TextBlock>("Heading").Text=page;
             string[] intros={"Состояние рабочего места и быстрый доступ к настройкам.",
                 "Посмотри состав режима перед запуском. Применимость проверит движок на этом ПК.",
@@ -238,27 +247,11 @@ namespace WinPulseDesktop
             var panel=new StackPanel();body.Content=new ScrollViewer {Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=Brushes.Transparent};
             if(page==Pages[0])
             {
-                var hero=Card(Text("Настройка Windows",29,true),Row(Badge(File.Exists(Path.Combine(Root,"winpulse.bat"))?"Движок найден":"Движок отсутствует"),Badge("Каталог загружен")),Text("Выбери профиль, изучи изменения и начни с предпросмотра."),
-                    Row(Button("Выбрать профиль",()=>Navigate(Pages[1]),true),Button("Изучить каталог",()=>Navigate(Pages[2]))));
-                hero.Padding=new Thickness(25,13,23,13);
-
-                var copy=hero.Child as FrameworkElement;
-                hero.Child=null;copy.VerticalAlignment=VerticalAlignment.Center;
-                var heroLayout=new DockPanel{ClipToBounds=true,MinHeight=174};
-                var mark=new Image{Source=(ImageSource)window.Resources["WireMark"],
-                    Width=218,Stretch=Stretch.Uniform,Margin=new Thickness(9,0,0,0),IsHitTestVisible=false,
-                    VerticalAlignment=VerticalAlignment.Center};
-                ApplyMarkPose(mark);DockPanel.SetDock(mark,Dock.Right);
-                heroLayout.Children.Add(mark);heroLayout.Children.Add(copy);hero.Child=heroLayout;
-                panel.Children.Add(hero);
-                panel.Children.Add(Card(Text("Рабочая среда",19,true),hardwareRows=new StackPanel()));
-                DrawHardware();
-                panel.Children.Add(Card(Text("Приложения",19,true),Text("Проверь, что запускается при входе и каким приложениям нужен фон."),
-                    Row(Button("Автозагрузка",()=>Navigate(Pages[3])),Button("Фон приложений",()=>Navigate(Pages[4])))));
-                panel.Children.Add(Text(catalog.blocks.Length+" блоков   ·   "+catalog.blocks.Sum(b=>b.operations.Length)+" операций в каталоге",14));
+                Home(panel);
             }
-            else if(page==Pages[1])ShowProfiles(panel);
+            else if(page==Pages[1])Profiles(panel);
             else if(page==Pages[2])ShowCatalog(panel);
+            else if(page==Pages[10]){ShowTweaks(panel);return;}
             else if(page==Pages[5])panel.Children.Add(Card(Text("Откат сессии",21,true),Text("Выбери сохранённую сессию, затем группу изменений или полный откат. Удалённые файлы и некоторые пакеты требуют собственной резервной копии."),
                 Row(Button("Выбрать сессию",()=>RunEngine("ROLLBACK",false),true))));
             else if(page==Pages[6]) foreach(var entry in new[]{new[]{"Обзор и режимы","overview"},new[]{"Ручные настройки","manual"},new[]{"Сторонние утилиты","external"},new[]{"Справочник операций","catalog"}})
@@ -274,25 +267,6 @@ namespace WinPulseDesktop
                 agreement.Content=Text(String.Join("\n",lines));panel.Children.Add(Card(agreement));
             }
         }
-        void ShowProfiles(StackPanel panel)
-        {
-            var picker=Picker("Режим",Modes,Array.IndexOf(Modes,mode));
-            var style=Picker("Оформление",VisualLabels,Array.IndexOf(Visuals,visual));
-            var detail=Text("");var explanation=Text("");var contents=Text("");
-            Action refresh=delegate {
-                detail.Text=catalog.modes[mode]+((mode=="MAXIMUM" || mode=="EXPERIMENTAL")?" Требует включённого Advanced Mode. Его можно включить в разделе «Настройки».":"");explanation.Text=catalog.visualProfiles[visual];
-                var ids=new HashSet<string>(catalog.modeBlocks[mode]);
-                contents.Text=String.Join("\n",catalog.blocks.Where(b=>ids.Contains(b.id)).Select(b=>b.id+"    "+b.title));
-            };
-            picker.SelectionChanged+=delegate {mode=Modes[picker.SelectedIndex];refresh();};
-            style.SelectionChanged+=delegate {visual=Visuals[style.SelectedIndex];refresh();};
-            refresh();
-            var exp=new Expander {Header=Text("Состав режима",16,true),Content=contents,Foreground=Brushes.White,Margin=new Thickness(0,5,0,5)};
-            panel.Children.Add(Card(Text("Режим",18,true),picker,detail,exp));
-            panel.Children.Add(Card(Text("Оформление",18,true),style,explanation));
-            panel.Children.Add(Card(Text("Проверка и применение",18,true),Text("Предпросмотр сверяет режим с этим ПК. После запроса прав Windows здесь появятся проверки, вопросы и итог сессии."),
-                Row(Button("Предпросмотр",()=>RunEngine(mode,true),true),Button("Применить…",()=>RunEngine(mode,false)))));
-        }
         void ShowCatalog(StackPanel panel)
         {
             var query=new TextBox {Margin=new Thickness(0,0,0,14)};AutomationProperties.SetName(query,"Поиск по каталогу");
@@ -302,14 +276,14 @@ namespace WinPulseDesktop
                 foreach(var b in catalog.blocks)
                 {
                     var ops=b.operations.Where(o=>Match(o.id.ToString("000")+" "+o.description+" "+o.help,term)).ToArray();
-                    bool blockMatch=Match(b.id+" "+b.key+" "+b.title+" "+b.explanation,term);
+                    bool blockMatch=Match(b.id+" "+b.key+" "+b.title+" "+b.friendlyTitle+" "+b.benefit+" "+b.topic+" "+b.explanation,term);
                     if(!blockMatch && ops.Length==0)continue;
                     var details=new StackPanel();
-                    var ex=new Expander {Header=Text(b.id+"    "+b.title,16,true),Foreground=Brushes.White,Content=details};
+                    var ex=new Expander {Header=Text(b.id+"    "+Friendly(b)+"   |   "+RiskName(b.risk),16,true),Foreground=Brushes.White,Content=details};
                     ex.Expanded+=delegate {
                         if(details.Children.Count!=0)return;
-                        details.Children.Add(Text(b.explanation));details.Children.Add(Text(b.context,13));
-                        foreach(var o in blockMatch?b.operations:ops)details.Children.Add(Text(o.id.ToString("000")+"   "+o.description+"\n"+o.help,14));
+                        details.Children.Add(Guidance(b));
+
                     };
                     list.Children.Add(Card(ex));
                 }
@@ -378,23 +352,30 @@ namespace WinPulseDesktop
             bool check=args.Contains("--dry-run");
             try {
                 var app=new Application();
-                if(args.Length==4 && args[0]=="--session"){
+                if((args.Length==4 || args.Length==5) && args[0]=="--session"){
                     if(!ValidSession(args[1],args[2],args[3]))throw new ArgumentException("Неизвестный сценарий.");
-                    var session=new SessionView(args[1],args[2],args[3],false);
-                    return app.Run(session.Window);
+                    string selected=args.Length==5?args[4]:null;
+                    if(selected!=null){
+                        var checkCatalog=new JavaScriptSerializer().Deserialize<Catalog>(File.ReadAllText(Path.Combine(Root,@"Main\Help\catalog.json"),Encoding.UTF8));
+                        string[] ids=selected.Split(',');
+                        if(args[1]!="CONSTRUCTOR" || selected.Length>206 || !System.Text.RegularExpressions.Regex.IsMatch(selected,@"^[0-9]{2}(,[0-9]{2})*$") || ids.Distinct().Count()!=ids.Length || ids.Any(id=>!checkCatalog.blocks.Any(b=>b.id=="B"+id)))throw new ArgumentException("Неизвестный набор блоков.");
+                    }
+                    var session=new SessionView(args[1],args[2],args[3],false,selected);
+                    app.Run(session.Window);return session.ResultCode;
                 }
                 bool preview=check && args.Length==2 && args.Contains("--ui");
                 var ui=new Shell(check,preview);
                 if(preview){ui.window.Title="WinPulse · предпросмотр интерфейса";return app.Run(ui.window);}
                 if(check){
                     SessionView.CheckOffline();
+                    ui.CheckSelection();
                     ui.CheckWorkspacePages();
                     foreach(string section in Pages.Concat(new[]{Pages[0]}))ui.Navigate(section);
                     var previews=new Dictionary<string,string>{
                         {"--preview",Pages[0]},{"--profiles-preview",Pages[1]},
                         {"--catalog-preview",Pages[2]},{"--background-preview",Pages[4]},
                         {"--restore-preview",Pages[5]},{"--help-preview",Pages[6]},
-                        {"--diagnostics-preview",Pages[7]}
+                        {"--diagnostics-preview",Pages[7]},{"--tweaks-preview",Pages[10]}
                     };
                     string page=null;
                     bool capture=args.Length==3 && previews.TryGetValue(args[1],out page);
@@ -416,7 +397,7 @@ namespace WinPulseDesktop
                 return app.Run(ui.window);
             }catch(Exception e){
                 if(check)Console.Error.WriteLine(e.ToString());
-                else MessageBox.Show(e.Message,"WinPulse — ошибка запуска",MessageBoxButton.OK,MessageBoxImage.Error);
+                else MessageBox.Show(e.Message,"WinPulse - ошибка запуска",MessageBoxButton.OK,MessageBoxImage.Error);
                 return 1;
             }
         }

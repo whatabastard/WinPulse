@@ -68,7 +68,9 @@ namespace WinPulseDesktop
                 case "SETTINGS":Settings(panel);return;
                 case "SMART":case "BOOTTIME":case "SYSINFO":case "RESTORE":case "MATRIX":
                     FactsPage(panel,target);return;
-                case "CONSTRUCTOR":case "MAINT":
+                case "DRIVERS":case "STABILITY":case "NETWORK":case "POWERREPORT":case "STORAGE":HealthPage(panel,target);return;
+                case "CONSTRUCTOR":ShowTweaks(panel);return;
+                case "MAINT":
                     panel.Children.Add(Card(Text(target=="CONSTRUCTOR"?"Набор блоков":"Обслуживание Windows",20,true),
                         Text(target=="CONSTRUCTOR"?"Выбери базу или отдельные блоки. Рядом с каждым блоком появится вердикт для этого ПК. Конфликтующие блоки движок остановит перед применением.":"Движок проверит ограничения, подготовит точку восстановления и покажет результаты по операциям."),
                         Row(Button("Предпросмотр",()=>LaunchSession(target,"plan"),true),Button("Применить…",()=>LaunchSession(target,"live")))));return;
@@ -115,7 +117,7 @@ namespace WinPulseDesktop
             var status=Text("Чтение данных…",15);panel.Children.Add(status);
             var table=new StackPanel();panel.Children.Add(table);
             if(target=="MATRIX" || target=="SYSINFO" || target=="SMART" || target=="RESTORE")
-                panel.Children.Add(Row(Button(target=="MATRIX"?"Вердикты гвардов":target=="SYSINFO"?"Полный детект с резервными источниками":target=="SMART"?"Оценка показателей движком":"Точки и мастер восстановления Windows",()=>RunEngine(target,false))));
+                panel.Children.Add(Row(Button(target=="MATRIX"?"Вердикты защитных проверок":target=="SYSINFO"?"Полный детект с резервными источниками":target=="SMART"?"Оценка показателей движком":"Точки и мастер восстановления Windows",()=>RunEngine(target,false))));
             try {
                 string verb=target=="SMART"?"get-smart":target=="BOOTTIME"?"get-boottime":target=="RESTORE"?"get-restorepoints":target=="MATRIX"?"get-security":"get-detect";
                 var data=await Facts(verb);if(request!=generation)return;
@@ -266,8 +268,8 @@ namespace WinPulseDesktop
             var tutorial=new CheckBox{Content="Показать обучение при следующем входе в меню батника",Foreground=Brushes.White,IsChecked=get("TUTORIAL","0")!="1"};
             var message=Text("");
             panel.Children.Add(Card(Text("Доступ",18,true),Text("Уровень управляет консольным меню. Для Maximum и экспериментов отдельно требуется разрешение опасных блоков."),level,advanced));
-            panel.Children.Add(Card(Text("Предпросмотр по умолчанию",18,true),dry,Text("Профиль оформления",18,true),style,Text("Замеры по краям режима",18,true),bench));
-            panel.Children.Add(Card(Text("Хранить сессий (1–99)",18,true),keep,tutorial));
+            panel.Children.Add(Card(Text("Песочница консольного меню",18,true),dry,Text("В окне кнопки «Предпросмотр» и «Применить» задают режим явно. Эта настройка относится к обычному запуску батника.",13),Text("Профиль оформления",18,true),style,Text("Замеры по краям режима",18,true),bench));
+            panel.Children.Add(Card(Text("Хранить сессий (1-99)",18,true),keep,tutorial));
             bool reset=false;
             panel.Children.Add(Row(Button("Сохранить",()=>{
                 int n;if(!Int32.TryParse(keep.Text,out n) || n<1 || n>99){message.Text="Укажи число от 1 до 99.";return;}
@@ -281,7 +283,7 @@ namespace WinPulseDesktop
                     values["DRYRUN"]=dry.SelectedIndex.ToString();values["BENCH_AUTO"]=bench.SelectedIndex.ToString();values["KEEP_SESSIONS"]=n.ToString();
                     values["VISUAL_CHOICE"]=Visuals[style.SelectedIndex];values["TUTORIAL"]=tutorial.IsChecked==true?"0":"1";
                     if(reset || !values.ContainsKey("VISUAL"))values["VISUAL"]="Balanced";
-                    values["AGREEMENT"]="7.1";
+                    values["AGREEMENT"]="7.13";
                     string tmp=path+"."+Guid.NewGuid().ToString("N");
                     try{
                         string next=String.Join("\r\n",values.Select(pair=>pair.Key+"="+pair.Value))+"\r\n";
@@ -299,7 +301,7 @@ namespace WinPulseDesktop
             foreach(string preset in Modes){
                 mode=preset;
                 foreach(string style in Visuals){
-                    visual=style;ShowProfiles(new StackPanel());
+                    visual=style;Profiles(new StackPanel());
                     if(!ValidSession(preset,"plan",style) || !ValidSession(preset,"live",style))throw new InvalidDataException(preset);
                 }
                 if(catalog.modeBlocks[preset].Any(id=>!catalog.blocks.Any(b=>b.id==id)))throw new InvalidDataException("Неизвестный блок "+preset);

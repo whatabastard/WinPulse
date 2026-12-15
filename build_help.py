@@ -142,6 +142,7 @@ ACTION_HELP = {
 
 def catalog():
     text = source('Main/TWEAKS_INVENTORY.txt')
+    guidance = json.loads(source('Main/TweakGuidance.json'))
     entries = {m[1]: m[2] for m in re.finditer(r'^set "BLK_(\d+)=\w+\|\w+\|\w+\|\d+\|B\d+\|([^|]+)', source('lib/blocks.cmd'), re.M)}
     headers = list(HEADER.finditer(text))
     blocks = []
@@ -156,7 +157,11 @@ def catalog():
             for number in range(int(row[1]), int(row[2] or row[1])+1):
                 operations.append(dict(id=number, kind=row[3], help=ACTION_HELP[row[3]], description=desc, group=row[0].strip().split()[0]))
         if len(operations) != int(h[4]): raise ValueError(h[1])
-        blocks.append(dict(id=h[1], key=h[2], title=entries[h[1][1:]], category=h[3], context=intro, explanation=TIMERS.get(h[2], BLOCK_GUIDE[h[1]]), operations=operations))
+        guide = guidance[h[1]]
+        if guide['risk'] not in (1, 2, 3, 4) or not all(guide.get(k) for k in ('friendlyTitle','topic','benefit','before','after','rollback')):
+            raise ValueError('Incomplete guidance: '+h[1])
+        blocks.append(dict(id=h[1], key=h[2], title=entries[h[1][1:]], category=h[3], context=intro, explanation=TIMERS.get(h[2], BLOCK_GUIDE[h[1]]), operations=operations, **guide))
+    if set(guidance) != {b['id'] for b in blocks}: raise ValueError('Guidance does not match registry')
     ids = [o['id'] for b in blocks for o in b['operations']]
     if len(set(ids)) != len(ids): raise ValueError('duplicate operation IDs')
     presets = {}
@@ -203,7 +208,11 @@ def render_catalog(data):
     for key,body in PROFILES.items(): out.append(f'<article><b>{key}</b><p>{escape(body)}</p></article>')
     out.append('<h2>Блоки и операции</h2><label>Найти по названию, ID или параметру<br><input id="q" type="search"></label>')
     for b in data['blocks']:
-        out.append(f'<details class="block" id="{b["id"]}"><summary>{b["id"]} · {escape(b["title"])}</summary><p>{escape(b["key"])} · {escape(b["category"])}</p><pre>{escape(b["context"])}</pre><p>{escape(b["explanation"])}</p><ul>')
+        risk = {1:'Низкий',2:'Средний',3:'Высокий',4:'Критический'}[b['risk']]
+        out.append(f'<details class="block" id="{b["id"]}"><summary>{b["id"]} · {escape(b["friendlyTitle"])}</summary><p>Риск: {risk}. {escape(b["topic"])}.</p><p>{escape(b["explanation"])}</p>')
+        for key,title in [('benefit','Что даст'),('before','До применения'),('after','После применения'),('rollback','Как вернуть')]:
+            out.append(f'<p><b>{title}:</b> {escape(b[key])}</p>')
+        out.append(f'<pre>{escape(b["context"])}</pre><ul>')
         for op in b['operations']:
             out.append(f'<li id="op{op["id"]}"><b>{op["id"]:03}</b> · {escape(op["kind"])} · {escape(op["description"])}<br>{escape(op["help"])}</li>')
         out.append('</ul></details>')

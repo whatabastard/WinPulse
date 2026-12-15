@@ -122,7 +122,7 @@ namespace WinPulseDesktop
                 title.Text=="Приложения"?NavMarks[2]:title.Text=="Настройка Windows"?NavMarks[7]:NavMarks[1];
             var tool=Tools.FirstOrDefault(t=>t.Title==title.Text);
             if(tool!=null)path=NavMarks[Array.IndexOf(Pages,tool.Page)];
-            var dock=new DockPanel();dock.Children.Add(Glyph(path,22));dock.Children.Add(OutlinedTitle(title));return dock;
+            var dock=new DockPanel();dock.Children.Add(Glyph(path,22));dock.Children.Add(title);return dock;
         }
         static Border StyledCard(UIElement[] children)
         {
@@ -132,15 +132,15 @@ namespace WinPulseDesktop
                 if(exp!=null && exp.Header is TextBlock){var header=(TextBlock)exp.Header;exp.Header=null;exp.Header=HeadingIcon(header);}
                 panel.Children.Add(child==children[0] && text!=null && text.FontWeight==FontWeights.SemiBold?HeadingIcon(text):child);
             }
-            var top=new GradientStop(Tint("#B48879A3"),0);
+            var top=new GradientStop(Tint("#80666D80"),0);
             var edge=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(.82,1)};
-            edge.GradientStops.Add(top);edge.GradientStops.Add(new GradientStop(Tint("#4049435B"),1));
+            edge.GradientStops.Add(top);edge.GradientStops.Add(new GradientStop(Tint("#303F4657"),1));
             var card=new Border{Tag="WinPulseCard",BorderBrush=edge,BorderThickness=new Thickness(1),
-                Padding=new Thickness(18,12,18,12),CornerRadius=new CornerRadius(12),Margin=new Thickness(1,1,6,12),Child=panel,
-                Effect=new DropShadowEffect{BlurRadius=9,ShadowDepth=2,Direction=270,Opacity=.23}};
+                Padding=new Thickness(22,18,22,18),CornerRadius=new CornerRadius(20),Margin=new Thickness(1,1,6,12),Child=panel,
+                Effect=new DropShadowEffect{BlurRadius=24,ShadowDepth=6,Direction=270,Opacity=.35}};
             card.SetResourceReference(Border.BackgroundProperty,"PanelSurface");
             Action<bool> glow=over=>{
-                var dest=Tint(over?"#FFAF8FF5":"#B48879A3");var current=top.Color;
+                var dest=Tint(over?"#FFBEA18F":"#80666D80");var current=top.Color;
                 top.Color=dest;
                 if(Motion)top.BeginAnimation(GradientStop.ColorProperty,new ColorAnimation(current,dest,TimeSpan.FromMilliseconds(180)){
                     EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
@@ -152,9 +152,9 @@ namespace WinPulseDesktop
         }
         static Border Badge(string label)
         {
-            return new Border{CornerRadius=new CornerRadius(10),BorderThickness=new Thickness(1),BorderBrush=Color("#706F587F"),
-                Background=Color("#86242134"),Padding=new Thickness(9,2,9,2),Margin=new Thickness(0,1,7,6),
-                Child=new TextBlock{Text=label,Foreground=Color("#E5CFF4"),FontSize=12}};
+            return new Border{CornerRadius=new CornerRadius(10),BorderThickness=new Thickness(1),BorderBrush=Color("#60596370"),
+                Background=Color("#B21D2535"),Padding=new Thickness(9,2,9,2),Margin=new Thickness(0,1,7,6),
+                Child=new TextBlock{Text=label,Foreground=Color("#CFD5E5"),FontSize=12}};
         }
         static IEnumerable<FrameworkElement> Descendants(DependencyObject root)
         {
@@ -207,7 +207,7 @@ namespace WinPulseDesktop
             var brand=(TextBlock)owner.FindName("BrandTitle");
             var brandPanel=(StackPanel)brand.Parent;
             brandPanel.Children.Remove(brand);
-            brandPanel.Children.Add(OutlinedTitle(brand));
+            brandPanel.Children.Add(brand);
             Pulse((FrameworkElement)owner.FindName("BrandPulse"));
             Button pressed=null;
             Action<Button,double> scale=(button,value)=>{
