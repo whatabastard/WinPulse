@@ -3,18 +3,9 @@ const galleryAssets = new URL('./assets/', document.currentScript.src);
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const palette = ['#e8b58f','#00E5FF','#10B981'];
-function theme(index) {
-  document.documentElement.style.setProperty('--accent', palette[index]);
-  all('[data-theme]').forEach((el,i) => el.setAttribute('aria-pressed',i===index));
-}
-try {theme(Number(localStorage.getItem('winpulseAccent')) % 3 || 0)} catch {}
-all('[data-theme]').forEach((button,index) => button.onclick = () => {
-  theme(index);
-  try {localStorage.setItem('winpulseAccent',index)} catch {}
-});
 const slides = [
   ['Обзор','screen-overview','Характеристики рабочей среды помогают проверить, как движок определил ПК.',64,63],
+  ['Начало работы','profiles','Четыре шага, состав режима и последствия до запуска. Maximum остается доступен с пояснениями.',51,53],
   ['Выборочные твики','tweaks','Польза, риск и причины рекомендаций. Выбранный набор проверяется перед применением.',58,65],
   ['Каталог твиков','catalog','Поиск по каталогу помогает найти нужный блок и посмотреть его состав.',60,25],
   ['Диагностика','diagnostics','Выбери проверку состояния Windows, железа или защитных ограничений.',66,40],

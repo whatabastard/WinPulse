@@ -43,7 +43,7 @@ try {
     $flags = @('/nologo','/target:winexe','/platform:x64','/optimize+','/warnaserror+','/codepage:65001',
         "/out:$exe","/win32manifest:$manifest","/win32icon:$icon","/resource:$PSScriptRoot\Shell.xaml,Shell.xaml")
     foreach ($name in $references) { $flags += '/reference:' + (Join-Path $fx $name) }
-    $sources = @('WinPulse.cs','SessionView.cs','WorkspacePages.cs','Visuals.cs','TweaksPage.cs','HealthPage.cs','ProductPages.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('WinPulse.cs','SessionView.cs','WorkspacePages.cs','Visuals.cs','TweaksPage.cs','HealthPage.cs','ProductPages.cs','DesignSystem.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     & $csc @flags @sources
     if ($LASTEXITCODE -ne 0) { throw "Ошибка компилятора $LASTEXITCODE" }
     Copy-Item -LiteralPath $exe -Destination (Join-Path $root 'WinPulse.exe') -Force

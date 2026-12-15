@@ -79,7 +79,7 @@ namespace WinPulseDesktop
             if(offline)return;
             var dialog=new Microsoft.Win32.SaveFileDialog{Filter="Текстовый отчет|*.txt",FileName="WinPulse-"+data.view+"-"+DateTime.Now.ToString("yyyyMMdd-HHmm")+".txt"};
             if(dialog.ShowDialog(window)!=true)return;
-            string text="WinPulse 7.13 | "+data.view+" | "+data.generatedAt+Environment.NewLine+
+            string text="WinPulse 7.13.1 | "+data.view+" | "+data.generatedAt+Environment.NewLine+
                 String.Join(Environment.NewLine+Environment.NewLine,data.rows.Select(r=>r.title+" | "+r.status+Environment.NewLine+r.detail+Environment.NewLine+"Далее: "+r.next));
             if(data.readErrors.Length>0)text+=Environment.NewLine+"Недоступные источники: "+String.Join("; ",data.readErrors);
             File.WriteAllText(dialog.FileName,text,new UTF8Encoding(true));

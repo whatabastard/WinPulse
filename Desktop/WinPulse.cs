@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -13,6 +13,7 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
@@ -21,8 +22,8 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("WinPulse")]
 [assembly: AssemblyProduct("WinPulse")]
-[assembly: AssemblyVersion("7.13.0.0")]
-[assembly: AssemblyFileVersion("7.13.0.0")]
+[assembly: AssemblyVersion("7.13.1.0")]
+[assembly: AssemblyFileVersion("7.13.1.0")]
 
 namespace WinPulseDesktop
 {
@@ -97,7 +98,7 @@ namespace WinPulseDesktop
             new Tool("Автозагрузка","AUTORUN","Редактор автозагрузки","Открыть редактор с журналированием изменений.")
         };
         Hardware hardware=new Hardware();
-        StackPanel hardwareRows;
+        UniformGrid hardwareRows;
         bool closed;
         readonly Window window;
         readonly ContentControl body;
@@ -120,6 +121,7 @@ namespace WinPulseDesktop
             using (Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Shell.xaml"))
                 window=(Window)XamlReader.Load(stream);
             WireButtons(window);
+            WireAmbient(window,snapshot);
             catalog=json.Deserialize<Catalog>(File.ReadAllText(Path.Combine(Root,@"Main\Help\catalog.json"),Encoding.UTF8));
             if(catalog.schemaVersion!=1 || catalog.blocks==null || catalog.blocks.Length==0) throw new InvalidDataException("Проверь файл Main\\Help\\catalog.json.");
             LoadSelection();
@@ -128,13 +130,17 @@ namespace WinPulseDesktop
             window.Width=Math.Min(window.Width,work.Width);window.Height=Math.Min(window.Height,work.Height);
             body=Find<ContentControl>("Body");
             WireScrollMark();
-            foreach(string page in new[]{Pages[0],Pages[1],Pages[2],Pages[10],Pages[7],Pages[8],Pages[9],Pages[3],Pages[4],Pages[5],Pages[11],Pages[6]})
+            foreach(string page in new[]{Pages[0],Pages[1],Pages[7],Pages[8],Pages[2],Pages[10],Pages[9],Pages[3],Pages[4],Pages[5],Pages[11],Pages[6]})
             {
+                if(page==Pages[0] || page==Pages[2] || page==Pages[5]){
+                    var group=Type(page==Pages[0]?"АНАЛИЗ":page==Pages[2]?"НАСТРОЙКА":"СИСТЕМА","MetaText");
+                    group.Opacity=.5;group.Margin=new Thickness(12,page==Pages[0]?0:16,0,8);Find<StackPanel>("Nav").Children.Add(group);
+                }
                 string target=page;
                 Button b=Button(page,delegate { Navigate(target); });
                 var icon=new System.Windows.Shapes.Path {Data=Geometry.Parse(NavMarks[Array.IndexOf(Pages,page)]),
-                    Width=21,Height=21,Stretch=Stretch.Uniform,Stroke=Color("#A6B3E7"),StrokeThickness=1.4,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)};
-                b.FontSize=16;b.Padding=new Thickness(14,9,8,9);
+                    Width=18,Height=18,Stretch=Stretch.Uniform,Stroke=Color("#DBAA82"),StrokeThickness=1.4,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)};
+                b.FontSize=13;b.Padding=new Thickness(12,8,8,8);
                 b.Content=Row(icon,new TextBlock{Text=page,VerticalAlignment=VerticalAlignment.Center});
                 AutomationProperties.SetName(b,page);
                 b.HorizontalContentAlignment=HorizontalAlignment.Left;
@@ -145,22 +151,23 @@ namespace WinPulseDesktop
             Find<Button>("Max").Click+=delegate { Maximize(); };
             Find<Button>("CloseButton").Click+=delegate { window.Close(); };
             Find<Grid>("TitleBar").MouseLeftButtonDown+=(s,e)=>{ if(e.Source!=s)return; if(e.ClickCount==2)Maximize(); else window.DragMove(); };
-            if(!snapshot)window.Loaded+=delegate { ScanAtStartup(); };
+            WireQuickSearch();
+            if(!snapshot)window.Loaded+=delegate { window.Focus(); Keyboard.ClearFocus(); ScanAtStartup(); RefreshRestoreStatus(); };
             window.Closed+=delegate { closed=true;generation++; StopReader(); };
             Navigate(Pages[0]);
         }
         T Find<T>(string name) where T:class { return (T)window.FindName(name); }
         void Maximize(){window.WindowState=window.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;}
         static Brush Color(string hex){return (Brush)new BrushConverter().ConvertFromString(hex);}
-        static TextBlock Text(string s,double size=15,bool bold=false)
+        static TextBlock Text(string s,double size=13,bool bold=false)
         {
             return new TextBlock {Text=s,FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,
-                Foreground=Color(bold?"#FCF6FF":"#D9CEDF"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,2,0,6)};
+                Foreground=Color(bold?"#F1F2F4":"#A5ACB8"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,2,0,6)};
         }
         static Button Button(string title,Action click,bool primary=false)
         {
             var b=new Button {Content=title,Margin=new Thickness(0,4,8,4)};
-            if(primary){b.Background=new LinearGradientBrush(Tint("#D99971"),Tint("#9C593F"),90);b.BorderBrush=Color("#E8B698");b.Foreground=Color("#FFFFFF");b.FontWeight=FontWeights.SemiBold;}
+            if(primary){b.Background=new LinearGradientBrush(Tint("#C58B64"),Tint("#EAC5A3"),45);b.BorderBrush=Color("#E8B698");b.Foreground=Color("#15191F");b.FontWeight=FontWeights.SemiBold;}
             b.Click+=delegate { try{click();}catch(Exception ex){MessageBox.Show(ex.Message,"WinPulse",MessageBoxButton.OK,MessageBoxImage.Warning);} };
             return b;
         }
@@ -229,7 +236,7 @@ namespace WinPulseDesktop
         }
         void Navigate(string page)
         {
-            generation++;StopReader();hardwareRows=null;
+            generation++;StopReader();hardwareRows=null;tweakSearch=null;
             Find<Image>("PageMark").Visibility=page==Pages[0]?Visibility.Collapsed:Visibility.Visible;
             SelectPill(links[page]);
             if(!snapshot)QueueReveal();
@@ -244,7 +251,7 @@ namespace WinPulseDesktop
                 "Руководства по режимам, ручным настройкам и совместимости. Поиск работает без интернета.","Состояние системы, накопители и проверки применимости.","Производительность, загрузка Windows и плавность кадров.","Обслуживание Windows и системные панели.","Составь собственный набор из каталога блоков.","Параметры движка и условия использования."};
             Find<TextBlock>("Intro").Text=intros[Array.IndexOf(Pages,page)];
             if(page==Pages[3] || page==Pages[4]){ShowInventory(page==Pages[4]);return;}
-            var panel=new StackPanel();body.Content=new ScrollViewer {Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=Brushes.Transparent};
+            var panel=new StackPanel();body.Content=new ScrollViewer {Focusable=false,Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=Brushes.Transparent};
             if(page==Pages[0])
             {
                 Home(panel);
@@ -269,7 +276,7 @@ namespace WinPulseDesktop
         }
         void ShowCatalog(StackPanel panel)
         {
-            var query=new TextBox {Margin=new Thickness(0,0,0,14)};AutomationProperties.SetName(query,"Поиск по каталогу");
+            var query=new TextBox {Margin=new Thickness(0,0,0,16),ToolTip="Название, код блока, номер операции или параметр Windows."};AutomationProperties.SetName(query,"Поиск по каталогу");
             panel.Children.Add(query);var list=new StackPanel();panel.Children.Add(list);
             Action filter=delegate {
                 list.Children.Clear();string term=query.Text.Trim();
@@ -385,7 +392,9 @@ namespace WinPulseDesktop
                         ui.Navigate(page);
                     }
                     var view=(FrameworkElement)ui.window.Content;
-                    view.Measure(new Size(1320,816));view.Arrange(new Rect(0,0,1320,816));view.UpdateLayout();ui.SelectPill(ui.links[ui.Find<TextBlock>("Heading").Text]);view.UpdateLayout();
+                    view.Measure(new Size(1320,816));view.Arrange(new Rect(0,0,1320,816));view.UpdateLayout();
+                    view.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(delegate{}));view.UpdateLayout();
+                    ui.SelectPill(ui.links[ui.Find<TextBlock>("Heading").Text]);view.UpdateLayout();
                     if(capture){
                         var bitmap=new RenderTargetBitmap(1320,816,96,96,PixelFormats.Pbgra32);
                         bitmap.Render((Visual)ui.window.Content);var encoder=new PngBitmapEncoder();

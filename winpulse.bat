@@ -15,7 +15,7 @@ rem ============================================================
 setlocal DisableDelayedExpansion
 set "WP_ROOT=%~dp0"
 setlocal EnableDelayedExpansion
-set "WP_VERSION=7.13"
+set "WP_VERSION=7.13.1"
 set "WP_CODENAME=Release"
 set "WP_EXIT_CODE=0"
 set "OLD_CP="

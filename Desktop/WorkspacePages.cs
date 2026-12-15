@@ -283,7 +283,7 @@ namespace WinPulseDesktop
                     values["DRYRUN"]=dry.SelectedIndex.ToString();values["BENCH_AUTO"]=bench.SelectedIndex.ToString();values["KEEP_SESSIONS"]=n.ToString();
                     values["VISUAL_CHOICE"]=Visuals[style.SelectedIndex];values["TUTORIAL"]=tutorial.IsChecked==true?"0":"1";
                     if(reset || !values.ContainsKey("VISUAL"))values["VISUAL"]="Balanced";
-                    values["AGREEMENT"]="7.13";
+                    values["AGREEMENT"]="7.13.1";
                     string tmp=path+"."+Guid.NewGuid().ToString("N");
                     try{
                         string next=String.Join("\r\n",values.Select(pair=>pair.Key+"="+pair.Value))+"\r\n";

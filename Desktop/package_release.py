@@ -4,7 +4,7 @@ import hashlib
 import zipfile
 
 root = Path(__file__).resolve().parent.parent
-version = "7.13"
+version = "7.13.1"
 files = [root / name for name in (
     "WinPulse.exe", "winpulse.bat", "README.txt", "README.md", "CHANGELOG.md",
     "LICENSE", "AUDIT.py", "build_help.py", "index.html")]

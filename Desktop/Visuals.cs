@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -68,8 +68,8 @@ namespace WinPulseDesktop
         static UIElement Glyph(string data,int size)
         {
             return new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Width=size,Height=size,Stretch=Stretch.Uniform,
-                Stroke=Color("#A186ED"),StrokeThickness=1.7,StrokeLineJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center,
-                Margin=new Thickness(0,0,11,0),IsHitTestVisible=false};
+                Stroke=Color("#DBAA82"),StrokeThickness=1.7,StrokeLineJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center,
+                Margin=new Thickness(0,0,8,0),IsHitTestVisible=false};
         }
         static Grid OutlinedTitle(TextBlock title)
         {
@@ -77,7 +77,7 @@ namespace WinPulseDesktop
             title.Margin=new Thickness(0);
             frame.Children.Add(title);
             var overlay=new Canvas{IsHitTestVisible=false,ClipToBounds=true};
-            var outline=new System.Windows.Shapes.Path{Stroke=Color("#C69974EB"),StrokeThickness=.85,
+            var outline=new System.Windows.Shapes.Path{Stroke=Color("#C6DBAA82"),StrokeThickness=.85,
                 StrokeLineJoin=PenLineJoin.Round,StrokeDashCap=PenLineCap.Round,StrokeDashArray=new DoubleCollection{12,42}};
             overlay.Children.Add(outline);frame.Children.Add(overlay);
             Action shape=()=>{
@@ -116,27 +116,19 @@ namespace WinPulseDesktop
             };
             mark.Unloaded+=delegate{scale.BeginAnimation(ScaleTransform.ScaleXProperty,null);scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);};
         }
-        static FrameworkElement HeadingIcon(TextBlock title)
-        {
-            string path=title.Text=="Рабочая среда"?"M2,3 H20 V16 H2 Z M11,16 V20 M6,20 H16":
-                title.Text=="Приложения"?NavMarks[2]:title.Text=="Настройка Windows"?NavMarks[7]:NavMarks[1];
-            var tool=Tools.FirstOrDefault(t=>t.Title==title.Text);
-            if(tool!=null)path=NavMarks[Array.IndexOf(Pages,tool.Page)];
-            var dock=new DockPanel();dock.Children.Add(Glyph(path,22));dock.Children.Add(title);return dock;
-        }
         static Border StyledCard(UIElement[] children)
         {
             var panel=new StackPanel();
             foreach(var child in children){
-                var text=child as TextBlock;var exp=child as Expander;
-                if(exp!=null && exp.Header is TextBlock){var header=(TextBlock)exp.Header;exp.Header=null;exp.Header=HeadingIcon(header);}
-                panel.Children.Add(child==children[0] && text!=null && text.FontWeight==FontWeights.SemiBold?HeadingIcon(text):child);
+                var title=child as TextBlock;
+                if(title!=null && title.FontWeight==FontWeights.SemiBold && title.FontSize>=16){title.FontSize=16;title.SetResourceReference(FrameworkElement.StyleProperty,"CardTitle");}
+                panel.Children.Add(child);
             }
             var top=new GradientStop(Tint("#80666D80"),0);
             var edge=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(.82,1)};
             edge.GradientStops.Add(top);edge.GradientStops.Add(new GradientStop(Tint("#303F4657"),1));
             var card=new Border{Tag="WinPulseCard",BorderBrush=edge,BorderThickness=new Thickness(1),
-                Padding=new Thickness(22,18,22,18),CornerRadius=new CornerRadius(20),Margin=new Thickness(1,1,6,12),Child=panel,
+                Padding=new Thickness(20),CornerRadius=new CornerRadius(20),Margin=new Thickness(0,0,0,16),Child=panel,
                 Effect=new DropShadowEffect{BlurRadius=24,ShadowDepth=6,Direction=270,Opacity=.35}};
             card.SetResourceReference(Border.BackgroundProperty,"PanelSurface");
             Action<bool> glow=over=>{
@@ -154,7 +146,7 @@ namespace WinPulseDesktop
         {
             return new Border{CornerRadius=new CornerRadius(10),BorderThickness=new Thickness(1),BorderBrush=Color("#60596370"),
                 Background=Color("#B21D2535"),Padding=new Thickness(9,2,9,2),Margin=new Thickness(0,1,7,6),
-                Child=new TextBlock{Text=label,Foreground=Color("#CFD5E5"),FontSize=12}};
+                Child=new TextBlock{Text=label,Foreground=Color("#A5ACB8"),FontSize=12}};
         }
         static IEnumerable<FrameworkElement> Descendants(DependencyObject root)
         {
@@ -229,7 +221,7 @@ namespace WinPulseDesktop
             foreach(string name in new[]{"Min","Max","CloseButton"}){
                 var button=(Button)owner.FindName(name);var brush=new SolidColorBrush(Colors.Transparent);button.Background=brush;
                 Action<bool> hover=over=>{
-                    var dest=over?Tint(name=="CloseButton"?"#BE984665":"#B36E49AD"):Colors.Transparent;
+                    var dest=over?Tint(name=="CloseButton"?"#BE984646":"#B36B503D"):Colors.Transparent;
                     var current=brush.Color;brush.Color=dest;
                     if(Motion)brush.BeginAnimation(SolidColorBrush.ColorProperty,new ColorAnimation(current,dest,TimeSpan.FromMilliseconds(180)){
                         EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
@@ -284,6 +276,7 @@ namespace WinPulseDesktop
         [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
         void DrawHardware()
         {
+            if(hardwareRows==null)return;
             hardwareRows.Children.Clear();
             HardwareRow("ОС",hardware.Os,NavMarks[2],null);
             HardwareRow("CPU",hardware.Cpu,"M4,4 H16 V16 H4 Z M7,7 H13 V13 H7 Z M7,1 V4 M12,1 V4 M7,16 V19 M12,16 V19 M1,7 H4 M16,7 H19 M1,13 H4 M16,13 H19",null);
@@ -293,31 +286,28 @@ namespace WinPulseDesktop
             Meter("ОЗУ","M1,5 H21 V14 H1 Z M5,8 H8 V11 H5 Z M12,8 H16 V11 H12 Z M4,14 V17 M8,14 V17 M12,14 V17 M16,14 V17",ok?(double)memory.Total:0,ok?(double)memory.Free:0);
             double capacity=0,free=0;string drive=Path.GetPathRoot(Environment.SystemDirectory);
             try{var disk=new DriveInfo(drive);free=disk.TotalFreeSpace;capacity=disk.TotalSize;}catch(IOException){}catch(UnauthorizedAccessException){}
-            Meter("Диск "+drive, "M4,3 H17 L21,12 V17 H1 V12 Z M1,12 H21 M15,15 H18",capacity,free);
+            Meter("Диск "+drive,"M4,3 H17 L21,12 V17 H1 V12 Z M1,12 H21 M15,15 H18",capacity,free);
         }
         void Meter(string label,string path,double capacity,double free)
         {
             if(capacity<=0 || free<0 || free>capacity){HardwareRow(label,"Нет данных",path,null);return;}
             double used=100*(1-free/capacity);
-            HardwareRow(label,String.Format(CultureInfo.GetCultureInfo("ru-RU"),"{0:0.#} ГБ свободно из {1:0.#} ГБ  /  {2:0}% занято",free/1073741824,capacity/1073741824,used),path,used);
+            HardwareRow(label,String.Format(CultureInfo.GetCultureInfo("ru-RU"),"{0:0.#} ГБ свободно из {1:0.#} ГБ",free/1073741824,capacity/1073741824),path,used);
         }
         void HardwareRow(string label,string value,string geometry,double? used)
         {
-            var line=new Grid{Margin=new Thickness(0,3,0,3)};
-            foreach(double width in new[]{33d,95d})line.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(width)});
-            line.ColumnDefinitions.Add(new ColumnDefinition());
-            line.Children.Add(Glyph(geometry,20));
-            var name=Text(label,15,true);name.Margin=new Thickness(0);Grid.SetColumn(name,1);line.Children.Add(name);
-            var info=new StackPanel();Grid.SetColumn(info,2);line.Children.Add(info);
-            var caption=Text(value,15);caption.Margin=new Thickness(0);info.Children.Add(caption);
+            var content=new StackPanel();
+            var name=Type(label,"MetaText");name.Margin=new Thickness(0);content.Children.Add(Row(Glyph(geometry,16),name));
             if(used.HasValue){
-                var bar=new ProgressBar{Minimum=0,Maximum=100,Value=used.Value,Height=5,Width=178,HorizontalAlignment=HorizontalAlignment.Left,
-                    Margin=new Thickness(0,4,0,2),BorderThickness=new Thickness(0),Background=Color("#603F344D"),Foreground=Color("#9866EF")};
-                info.Children.Add(bar);
-                if(Motion && !snapshot)bar.Loaded+=delegate{bar.BeginAnimation(ProgressBar.ValueProperty,Tween(0,used.Value,450));};
+                string tint=label.StartsWith("Диск",StringComparison.Ordinal) && used.Value>85?"#F4A86A":Accent;
+                var percent=Type(used.Value.ToString("0")+"%","KpiText");percent.Foreground=Color(tint);content.Children.Add(percent);
+                content.Children.Add(new ProgressBar{Minimum=0,Maximum=100,Value=used.Value,Height=5,Margin=new Thickness(0,0,0,8),BorderThickness=new Thickness(0),Background=Color("#35404C"),Foreground=Color(tint)});
             }
-            hardwareRows.Children.Add(line);
+            var caption=Text(value,13);caption.MaxHeight=54;caption.TextTrimming=TextTrimming.CharacterEllipsis;caption.ToolTip=value;content.Children.Add(caption);
+            hardwareRows.Children.Add(new Border{Child=content,Padding=new Thickness(16),Margin=new Thickness(0,0,8,8),MinHeight=108,
+                Background=new LinearGradientBrush(Tint("#252C36"),Tint("#181E26"),90),BorderBrush=Color("#45505F"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(16)});
         }
+
     }
 }
 // END OF FILE | Всего твиков в файле: 0
